@@ -1,0 +1,2716 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027 跨年科技互動祝賀 | AI 信運猴 × 台北 101 × 無人機煙火大秀</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts 繁體中文與科技英文字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --neon-cyan: #00f2fe;
+      --neon-blue: #4facfe;
+      --neon-gold: #ffd166;
+      --neon-pink: #ff4d94;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Noto Sans TC', sans-serif;
+      /* 明亮清透的午夜寶藍至霓虹靛藍漸層，絕不昏暗 */
+      background: radial-gradient(circle at 50% 35%, #2357a6 0%, #13336e 45%, #091b42 85%, #06122e 100%);
+      color: #ffffff;
+    }
+
+    .font-tech {
+      font-family: 'Orbitron', 'Noto Sans TC', sans-serif;
+    }
+
+    /* 主互動畫布 */
+    #sceneCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      cursor: crosshair;
+    }
+
+    /* 玻璃擬態科技面板 */
+    .glass-panel {
+      background: rgba(13, 35, 78, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 242, 254, 0.38);
+      box-shadow: 0 8px 32px rgba(0, 12, 36, 0.45), inset 0 0 18px rgba(0, 242, 254, 0.12);
+    }
+
+    .glass-gold {
+      background: linear-gradient(135deg, rgba(20, 46, 98, 0.78), rgba(12, 28, 68, 0.85));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 209, 102, 0.65);
+      box-shadow: 0 12px 45px rgba(0, 0, 0, 0.55), 0 0 28px rgba(255, 209, 102, 0.25), inset 0 0 24px rgba(0, 242, 254, 0.15);
+    }
+
+    /* 科技按鈕光效 */
+    .tech-btn {
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .tech-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.55);
+    }
+    .tech-btn:active {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #ffd166 0%, #ffb703 50%, #fb8500 100%);
+      color: #081838;
+      box-shadow: 0 4px 20px rgba(255, 183, 3, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+    }
+    .gold-btn:hover {
+      box-shadow: 0 0 28px rgba(255, 209, 102, 0.9);
+    }
+
+    /* 主角舞台區 */
+    #heroStageWrapper {
+      position: fixed;
+      z-index: 15;
+      left: 3%;
+      bottom: 88px;
+      width: clamp(175px, 24vw, 290px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    @media (max-width: 640px) {
+      #heroStageWrapper {
+        left: 2%;
+        bottom: 122px;
+        width: 162px;
+      }
+    }
+
+    #heroInteractiveBtn {
+      pointer-events: auto;
+      cursor: pointer;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1.05;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+      /* 明亮輪廓背光讓主角在夜景中極度清晰突出 */
+      filter: drop-shadow(0 0 18px rgba(0, 242, 254, 0.65)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+    }
+
+    #heroInteractiveBtn:hover {
+      transform: scale(1.05);
+      filter: drop-shadow(0 0 26px rgba(255, 209, 102, 0.85)) drop-shadow(0 0 16px rgba(0, 242, 254, 0.8));
+    }
+
+    /* Q彈跳躍動畫 */
+    @keyframes heroBounce {
+      0%   { transform: translateY(0) scale(1, 1); }
+      20%  { transform: translateY(8px) scale(1.08, 0.92); }
+      45%  { transform: translateY(-28px) scale(0.95, 1.06) rotate(-3deg); }
+      70%  { transform: translateY(-12px) scale(1.03, 0.98) rotate(3deg); }
+      88%  { transform: translateY(3px) scale(1.02, 0.97); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+    .animate-hero-jump {
+      animation: heroBounce 0.62s cubic-bezier(0.28, 0.84, 0.42, 1);
+    }
+
+    /* 待機輕微懸浮呼吸感 */
+    @keyframes heroFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .hero-idle-float {
+      animation: heroFloat 3.2s ease-in-out infinite;
+    }
+
+    /* 全息投影底座光盤 */
+    .holo-pedestal {
+      width: 86%;
+      height: 36px;
+      margin-top: -18px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0, 242, 254, 0.75) 0%, rgba(79, 172, 254, 0.35) 50%, rgba(0, 242, 254, 0) 78%);
+      border: 1.5px solid rgba(0, 242, 254, 0.75);
+      box-shadow: 0 0 26px rgba(0, 242, 254, 0.75), inset 0 0 18px rgba(255, 209, 102, 0.55);
+      position: relative;
+      animation: pedestalPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes pedestalPulse {
+      0%, 100% { transform: scaleX(1); opacity: 0.92; }
+      50% { transform: scaleX(1.05); opacity: 1; box-shadow: 0 0 36px rgba(0, 242, 254, 0.95), inset 0 0 24px rgba(255, 209, 102, 0.8); }
+    }
+
+    /* 祝福對話氣泡動畫 */
+    @keyframes popBubble {
+      0% { opacity: 0; transform: translateY(14px) scale(0.8); }
+      15% { opacity: 1; transform: translateY(0px) scale(1.04); }
+      25% { transform: translateY(0px) scale(1); }
+      85% { opacity: 1; transform: translateY(-4px) scale(1); }
+      100% { opacity: 0; transform: translateY(-14px) scale(0.92); }
+    }
+    .speech-bubble-anim {
+      animation: popBubble 3.4s forwards;
+    }
+
+    /* 音頻跳動條 */
+    .eq-bar {
+      width: 3px;
+      background: linear-gradient(to top, #00f2fe, #ffd166);
+      border-radius: 2px;
+      transition: height 0.15s ease;
+    }
+    @keyframes eqDance1 { 0%, 100% { height: 5px; } 50% { height: 15px; } }
+    @keyframes eqDance2 { 0%, 100% { height: 14px; } 50% { height: 4px; } }
+    @keyframes eqDance3 { 0%, 100% { height: 8px; } 40% { height: 16px; } 80% { height: 5px; } }
+
+    .playing .eq-1 { animation: eqDance1 0.55s ease-in-out infinite; }
+    .playing .eq-2 { animation: eqDance2 0.45s ease-in-out infinite; }
+    .playing .eq-3 { animation: eqDance3 0.62s ease-in-out infinite; }
+
+    /* 3D 祝賀卡透視容器 */
+    .card-perspective {
+      perspective: 1200px;
+    }
+    #holoCardInner {
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, opacity 0.35s ease;
+    }
+    @keyframes cardFlipIn {
+      0% { opacity: 0; transform: rotateY(-75deg) rotateX(15deg) scale(0.78); }
+      65% { opacity: 1; transform: rotateY(8deg) rotateX(-3deg) scale(1.02); }
+      100% { opacity: 1; transform: rotateY(0deg) rotateX(0deg) scale(1); }
+    }
+    .card-enter {
+      animation: cardFlipIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 浮動提示呼吸標籤 */
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .badge-float {
+      animation: floatBadge 2.4s ease-in-out infinite;
+    }
+
+    /* 允許賀卡文字選取與輸入 */
+    .selectable-text {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(8, 24, 56, 0.4); border-radius: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 242, 254, 0.5); border-radius: 6px; }
+  </style>
+</head>
+<body>
+
+  <!-- 全螢幕高亮度科技夜景互動 Canvas (星星、極光、全息網格、無人機、城市天際線、台北 101、煙火、水面反射、能量光束、彩帶) -->
+  <canvas id="sceneCanvas"></canvas>
+
+  <!-- 頂部導覽與控制列 -->
+  <header class="fixed top-0 left-0 right-0 z-20 px-3 py-2.5 sm:px-6 sm:py-3.5 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <!-- 左側品牌與年份徽章 -->
+    <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center gap-2.5 pointer-events-auto">
+      <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-400/40 font-tech font-black text-xs sm:text-sm text-white border border-white/40">
+        27
+      </div>
+      <div>
+        <div class="flex items-center gap-1.5">
+          <span class="font-tech font-extrabold text-sm sm:text-base tracking-wider bg-gradient-to-r from-cyan-300 via-white to-amber-300 bg-clip-text text-transparent">
+            2027 TAIPEI FUTURE NYE
+          </span>
+        </div>
+        <p class="text-[11px] sm:text-xs text-cyan-100/90 tracking-wide">
+          AI 幸運領航・璀璨跨年互動賀卡
+        </p>
+      </div>
+    </div>
+
+    <!-- 右側音訊與祝賀卡按鈕組 -->
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <!-- 音樂開關 -->
+      <button id="musicToggleBtn" class="tech-btn glass-panel rounded-xl px-3 py-2 flex items-center gap-2 text-xs sm:text-sm font-medium text-cyan-100 hover:border-cyan-300" title="切換跨年科技背景音樂">
+        <div id="eqVisualizer" class="flex items-end gap-0.5 h-4">
+          <span class="eq-bar eq-1 h-1.5"></span>
+          <span class="eq-bar eq-2 h-3"></span>
+          <span class="eq-bar eq-3 h-2"></span>
+        </div>
+        <span id="musicBtnLabel">🎵 音樂 開</span>
+      </button>
+
+      <!-- 音效開關 -->
+      <button id="sfxToggleBtn" class="tech-btn glass-panel rounded-xl px-2.5 py-2 flex items-center gap-1 text-xs sm:text-sm font-medium text-cyan-100 hover:border-cyan-300" title="切換煙火與互動音效">
+        <span id="sfxBtnLabel">🔊 音效</span>
+      </button>
+
+      <!-- 開啟祝賀卡 / 客製分享 -->
+      <button id="openCardBtn" class="tech-btn gold-btn rounded-xl px-3.5 py-2 flex items-center gap-1.5 text-xs sm:text-sm font-bold tracking-wide">
+        <span>💌</span>
+        <span class="hidden xs:inline sm:inline">開啟祝賀卡 / 客製分享</span>
+        <span class="inline sm:hidden">祝賀卡</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 台北 101 專屬煙火動態提示標籤 (由 JS 動態對齊 101 左側/上方，避免遮擋) -->
+  <div id="taipei101Hint" class="fixed z-10 pointer-events-none badge-float transition-opacity duration-500">
+    <div class="glass-panel rounded-full px-3 py-1.5 border-amber-300/60 flex items-center gap-1.5 shadow-lg shadow-amber-400/20">
+      <span class="text-sm">🎆</span>
+      <span class="text-[11px] sm:text-xs font-bold text-amber-200 whitespace-nowrap">點擊 101 或夜空施放煙火</span>
+    </div>
+  </div>
+
+  <!-- 左前方：主角「AI 信運猴」全息發光舞台 -->
+  <div id="heroStageWrapper">
+    <!-- 隨機吉祥祝賀對話氣泡 -->
+    <div id="heroSpeechBubble" class="mb-1.5 px-3.5 py-2 rounded-2xl glass-gold text-center max-w-[235px] sm:max-w-[270px] opacity-0 pointer-events-none">
+      <p id="heroSpeechText" class="text-xs sm:text-sm font-bold text-amber-200 leading-snug drop-shadow"></p>
+    </div>
+
+    <!-- 引導點擊提示 -->
+    <div id="heroTapHint" class="mb-1 badge-float">
+      <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-cyan-400/25 border border-cyan-300/70 text-cyan-100 shadow-md shadow-cyan-500/30 backdrop-blur-md">
+        👆 點擊 AI 幸運猴 擊掌集氣！
+      </span>
+    </div>
+
+    <!-- 主角互動畫布按鈕 -->
+    <div id="heroInteractiveBtn" class="hero-idle-float" role="button" aria-label="點擊 AI 幸運猴集氣發射幸運光束">
+      <canvas id="heroCanvas" width="380" height="380" class="w-full h-full object-contain"></canvas>
+    </div>
+
+    <!-- 全息發光舞台底座 -->
+    <div class="holo-pedestal"></div>
+
+    <!-- 2027 跨年能量進度環 / 能量條 -->
+    <div class="mt-2 glass-panel rounded-full px-3 py-1.5 flex items-center gap-2 pointer-events-auto border-cyan-300/50">
+      <span class="text-[11px] sm:text-xs font-bold text-cyan-200 whitespace-nowrap">⚡ 跨年集氣</span>
+      <div class="flex items-center gap-1" id="energyDots">
+        <span class="w-2.5 h-2.5 rounded-full bg-white/20 border border-cyan-300/60 transition-all duration-300"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-white/20 border border-cyan-300/60 transition-all duration-300"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-white/20 border border-cyan-300/60 transition-all duration-300"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-white/20 border border-cyan-300/60 transition-all duration-300"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-white/20 border border-cyan-300/60 transition-all duration-300"></span>
+      </div>
+      <span id="energyCountText" class="font-tech text-xs font-bold text-amber-300">0/5</span>
+    </div>
+  </div>
+
+  <!-- 底部科技控制列：無人機編隊切換 + 2027 跨年大匯演按鈕 -->
+  <footer class="fixed bottom-3 left-0 right-0 z-20 px-2.5 sm:px-6 flex flex-col sm:flex-row items-center justify-center gap-2 pointer-events-none">
+    <!-- 無人機燈光秀編隊選擇器 -->
+    <div class="glass-panel rounded-2xl px-2.5 py-1.5 flex items-center gap-1 sm:gap-1.5 overflow-x-auto max-w-full pointer-events-auto">
+      <span class="text-[11px] sm:text-xs font-bold text-cyan-300 px-1.5 whitespace-nowrap flex items-center gap-1">
+        <span>🛸</span><span class="hidden md:inline">無人機編隊</span>
+      </span>
+      <button data-drone="0" class="drone-tab tech-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-cyan-400/30 border border-cyan-300 text-white whitespace-nowrap">
+        2027
+      </button>
+      <button data-drone="1" class="drone-tab tech-btn px-2.5 py-1 rounded-xl text-xs font-medium text-cyan-100/85 hover:bg-white/10 border border-transparent whitespace-nowrap">
+        新年快樂
+      </button>
+      <button data-drone="2" class="drone-tab tech-btn px-2.5 py-1 rounded-xl text-xs font-medium text-cyan-100/85 hover:bg-white/10 border border-transparent whitespace-nowrap">
+        HAPPY 2027
+      </button>
+      <button data-drone="3" class="drone-tab tech-btn px-2.5 py-1 rounded-xl text-xs font-medium text-cyan-100/85 hover:bg-white/10 border border-transparent whitespace-nowrap">
+        AI ★ 未來
+      </button>
+      <button data-drone="4" class="drone-tab tech-btn px-2.5 py-1 rounded-xl text-xs font-medium text-cyan-100/85 hover:bg-white/10 border border-transparent whitespace-nowrap">
+        ♥ TAIPEI
+      </button>
+    </div>
+
+    <!-- 一鍵觸發跨年高潮大絕招 -->
+    <button id="grandFinaleBtn" class="tech-btn pointer-events-auto rounded-2xl px-4 py-2 font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-pink-500 via-amber-500 to-cyan-500 border border-white/60 shadow-lg shadow-pink-500/30 flex items-center gap-1.5 whitespace-nowrap">
+      <span>🚀</span>
+      <span>2027 跨年大匯演</span>
+    </button>
+  </footer>
+
+  <!-- 2027 全息 3D 跨年祝賀卡 Modal (致敬 merry-snowglobe 互動賀卡體驗與分享機制) -->
+  <div id="cardModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="card-perspective w-full max-w-lg">
+      <div id="holoCardInner" class="glass-gold rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+        <!-- 裝飾全息光暈角標 -->
+        <div class="absolute -top-16 -right-16 w-44 h-44 rounded-full bg-cyan-400/20 blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-16 -left-16 w-44 h-44 rounded-full bg-amber-400/20 blur-2xl pointer-events-none"></div>
+
+        <!-- 頂部標題與關閉鈕 -->
+        <div class="flex items-center justify-between border-b border-amber-300/30 pb-3 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">✨</span>
+            <div>
+              <h2 class="font-tech font-extrabold text-base sm:text-lg tracking-wider text-amber-300">
+                2027 HOLOGRAPHIC GREETING
+              </h2>
+              <p class="text-[11px] text-cyan-200/90">台北 101 × AI 幸運猴 專屬跨年祝賀卡</p>
+            </div>
+          </div>
+          <button id="closeCardBtn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center text-white/90 transition" aria-label="關閉祝賀卡">
+            ✕
+          </button>
+        </div>
+
+        <!-- 檢視模式 (View Mode) -->
+        <div id="cardViewSection" class="space-y-4">
+          <div class="rounded-2xl bg-slate-900/45 border border-cyan-300/30 p-4 sm:p-5 shadow-inner">
+            <p id="cardDisplayMessage" class="selectable-text whitespace-pre-line text-sm sm:text-base leading-relaxed text-white font-medium tracking-wide"></p>
+            <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between">
+              <span class="text-xs text-cyan-300/80 font-tech">HAPPY NEW YEAR 2027</span>
+              <p id="cardDisplaySender" class="selectable-text text-sm sm:text-base font-bold text-amber-300"></p>
+            </div>
+          </div>
+
+          <!-- 操作按鈕列 -->
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+            <button id="switchEditBtn" class="tech-btn glass-panel rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-cyan-200 hover:border-cyan-300 flex items-center gap-1.5">
+              <span>✏️</span>
+              <span>編輯專屬賀卡</span>
+            </button>
+
+            <div class="flex items-center gap-2">
+              <button id="copyShareLinkBtn" class="tech-btn gold-btn rounded-xl px-4 py-2.5 text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+                <span>🔗</span>
+                <span>複製專屬祝賀連結</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 編輯客製模式 (Edit Mode) -->
+        <div id="cardEditSection" class="hidden space-y-3.5">
+          <div>
+            <label for="inputCardMessage" class="block text-xs font-bold text-cyan-200 mb-1">
+              💌 跨年祝福內文（支援多行與 Emoji）：
+            </label>
+            <textarea id="inputCardMessage" rows="5" maxlength="300"
+              class="selectable-text w-full rounded-xl bg-slate-900/75 border border-cyan-300/50 focus:border-amber-300 focus:outline-none p-3 text-sm text-white leading-relaxed resize-none"
+              placeholder="寫下您對親朋好友的 2027 跨年祝福..."></textarea>
+          </div>
+
+          <div>
+            <label for="inputCardSender" class="block text-xs font-bold text-cyan-200 mb-1">
+              ✍️ 您的署名（敬賀人）：
+            </label>
+            <input id="inputCardSender" type="text" maxlength="40"
+              class="selectable-text w-full rounded-xl bg-slate-900/75 border border-cyan-300/50 focus:border-amber-300 focus:outline-none px-3 py-2 text-sm text-amber-200 font-bold"
+              placeholder="例如：好友 小明 敬上" />
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-2">
+            <button id="cancelEditBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm text-white/80 hover:bg-white/10 transition">
+              取消
+            </button>
+            <button id="saveCardBtn" class="tech-btn gold-btn rounded-xl px-4 py-2 text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+              <span>💾</span>
+              <span>儲存並複製分享連結</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 頂部非阻斷式訊息吐司通知 (取代 alert) -->
+  <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-300">
+    <div class="glass-gold rounded-full px-5 py-2.5 flex items-center gap-2 shadow-2xl">
+      <span id="toastIcon" class="text-base">✨</span>
+      <span id="toastMessage" class="text-xs sm:text-sm font-bold text-white whitespace-nowrap">已複製連結！</span>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. 網址參數解析與 Hex UTF-8 編解碼 (相容 merry-snowglobe #card-<hex> & ?f=<hex>)
+     *************************************************************************/
+    const DEFAULT_GREETING = {
+      message: "親愛的好朋友\n感謝這一年有你們的溫暖相伴 ❤️\n迎接璀璨 2027，願新的一年科技領航、好運爆發、幸福滿載！\nHappy New Year 2027 ✨",
+      sender: "摯友 敬賀"
+    };
+
+    // 將字串轉為 UTF-8 Hex 編碼 (與參考網址格式一致)
+    function encodeToUtf8Hex(str) {
+      try {
+        const bytes = new TextEncoder().encode(str);
+        return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) {
+        return encodeURIComponent(str);
+      }
+    }
+
+    // 智慧解碼：同時支援 UTF-8 Hex 字串與 URI 編碼字串
+    function smartDecodeParam(raw) {
+      if (!raw) return '';
+      const cleaned = raw.trim();
+      // 判斷是否為偶數長度純 Hex 字串
+      if (/^[0-9a-fA-F]+$/.test(cleaned) && cleaned.length >= 4 && cleaned.length % 2 === 0) {
+        try {
+          const bytes = new Uint8Array(cleaned.length / 2);
+          for (let i = 0; i < cleaned.length; i += 2) {
+            bytes[i / 2] = parseInt(cleaned.substring(i, i + 2), 16);
+          }
+          const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+          if (decoded) return decoded;
+        } catch (err) {
+          // 若非有效 UTF-8 Hex 則退回 URI 解碼
+        }
+      }
+      try {
+        return decodeURIComponent(cleaned);
+      } catch (e) {
+        return cleaned;
+      }
+    }
+
+    let currentCardData = { ...DEFAULT_GREETING };
+    let hasCustomUrlCard = false;
+
+    function loadGreetingFromUrl() {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const fParam = urlParams.get('f');
+        const hash = window.location.hash || '';
+
+        let parsedMsg = '';
+        let parsedSender = '';
+
+        if (fParam) {
+          parsedSender = smartDecodeParam(fParam);
+        }
+
+        if (hash.startsWith('#card-')) {
+          const rawCardPayload = hash.slice(6);
+          const fullText = smartDecodeParam(rawCardPayload);
+          if (fullText) {
+            hasCustomUrlCard = true;
+            // 若同時有 ?f= 署名且卡片最末行與署名相同，避免重複顯示兩次署名
+            const lines = fullText.split(/\r?\n/);
+            if (parsedSender && lines.length > 1 && lines[lines.length - 1].trim() === parsedSender.trim()) {
+              lines.pop();
+              parsedMsg = lines.join('\n').trim();
+            } else {
+              parsedMsg = fullText.trim();
+            }
+          }
+        }
+
+        if (parsedMsg) currentCardData.message = parsedMsg;
+        if (parsedSender) {
+          currentCardData.sender = parsedSender;
+          hasCustomUrlCard = true;
+        }
+      } catch (err) {
+        console.warn('解析網址祝賀參數失敗，使用預設祝賀詞:', err);
+      }
+    }
+
+    function buildShareableUrl(message, sender) {
+      const cleanMsg = (message || DEFAULT_GREETING.message).trim();
+      const cleanSender = (sender || DEFAULT_GREETING.sender).trim();
+      const hexSender = encodeToUtf8Hex(cleanSender);
+      const combinedCard = cleanSender ? `${cleanMsg}\n${cleanSender}` : cleanMsg;
+      const hexCard = encodeToUtf8Hex(combinedCard);
+
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const newQueryAndHash = `?v=2027&f=${hexSender}#card-${hexCard}`;
+      try {
+        window.history.replaceState(null, '', newQueryAndHash);
+      } catch (e) {
+        window.location.hash = `card-${hexCard}`;
+      }
+      return `${baseUrl}${newQueryAndHash}`;
+    }
+
+    // 複製文字到剪貼簿 (遵循 iframe 安全規範使用 execCommand 備援)
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      textarea.style.top = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      let success = false;
+      try {
+        success = document.execCommand('copy');
+      } catch (err) {
+        success = false;
+      }
+      document.body.removeChild(textarea);
+      return success;
+    }
+
+    // Toast 提示通知
+    let toastTimer = null;
+    function showToast(msg, icon = '✨') {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      banner.classList.remove('opacity-0', '-translate-y-3');
+      banner.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', '-translate-y-3');
+      }, 3000);
+    }
+
+    /*************************************************************************
+     * 2. 純 Web Audio API 科技節慶配樂與互動音效合成器
+     *************************************************************************/
+    class FestiveSynthAudio {
+      constructor() {
+        this.ctx = null;
+        this.musicEnabled = true;
+        this.sfxEnabled = true;
+        this.isPlayingMusic = false;
+        this.stepIndex = 0;
+        this.sequencerTimer = null;
+        this.noiseBuffer = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+          this.createNoiseBuffer();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      createNoiseBuffer() {
+        if (!this.ctx) return;
+        const bufferSize = this.ctx.sampleRate * 1.5;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        this.noiseBuffer = buffer;
+      }
+
+      startMusicIfReady() {
+        this.init();
+        if (!this.ctx || !this.musicEnabled || this.isPlayingMusic) return;
+        this.isPlayingMusic = true;
+        updateAudioUI();
+
+        // 明亮歡快、具未來科技感的跨年電子鐘琴琶音與溫暖和弦 (Fmaj7 -> G6 -> Em7 -> Am9 -> Dm7 -> G13 -> Cmaj9)
+        const melodyNotes = [
+          523.25, 659.25, 783.99, 1046.50,  987.77, 783.99, 659.25, 783.99,
+          587.33, 783.99, 987.77, 1174.66,  1046.50, 987.77, 783.99, 659.25,
+          523.25, 659.25, 880.00, 1046.50,  1318.51, 1174.66, 1046.50, 880.00,
+          587.33, 698.46, 880.00, 1174.66,  1318.51, 1396.91, 1567.98, 1046.50
+        ];
+        const bassNotes = [
+          174.61, 196.00, 164.81, 220.00, 146.83, 196.00, 130.81, 130.81
+        ];
+
+        const stepDurationMs = 210; // 輕快愉悅節奏
+        this.sequencerTimer = setInterval(() => {
+          if (!this.musicEnabled || !this.ctx || this.ctx.state !== 'running') return;
+          const now = this.ctx.currentTime;
+          const mNote = melodyNotes[this.stepIndex % melodyNotes.length];
+
+          // 科技水晶鐘琴音色
+          this.playBellNote(mNote, now, 0.36, 0.045);
+
+          // 每 4 拍加入溫暖合成器低音與輕柔節拍
+          if (this.stepIndex % 4 === 0) {
+            const bNote = bassNotes[Math.floor(this.stepIndex / 4) % bassNotes.length];
+            this.playWarmPad(bNote, bNote * 1.5, now, 0.82, 0.04);
+          }
+          if (this.stepIndex % 2 === 0) {
+            this.playHiHat(now, this.stepIndex % 4 === 0 ? 0.02 : 0.012);
+          }
+
+          this.stepIndex++;
+        }, stepDurationMs);
+      }
+
+      stopMusic() {
+        this.isPlayingMusic = false;
+        if (this.sequencerTimer) {
+          clearInterval(this.sequencerTimer);
+          this.sequencerTimer = null;
+        }
+        updateAudioUI();
+      }
+
+      toggleMusic() {
+        this.init();
+        this.musicEnabled = !this.musicEnabled;
+        if (this.musicEnabled) {
+          this.startMusicIfReady();
+        } else {
+          this.stopMusic();
+        }
+        updateAudioUI();
+      }
+
+      toggleSfx() {
+        this.init();
+        this.sfxEnabled = !this.sfxEnabled;
+        if (this.sfxEnabled) this.playPowerChime();
+        updateAudioUI();
+      }
+
+      playBellNote(freq, startTime, duration, gainVal) {
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const subOsc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, startTime);
+        subOsc.type = 'triangle';
+        subOsc.frequency.setValueAtTime(freq * 2, startTime);
+
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(gainVal, startTime + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+        const subGain = this.ctx.createGain();
+        subGain.gain.value = 0.25;
+
+        osc.connect(gain);
+        subOsc.connect(subGain);
+        subGain.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(startTime);
+        subOsc.start(startTime);
+        osc.stop(startTime + duration + 0.02);
+        subOsc.stop(startTime + duration + 0.02);
+      }
+
+      playWarmPad(freq1, freq2, startTime, duration, gainVal) {
+        if (!this.ctx) return;
+        [freq1, freq2].forEach(f => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, startTime);
+          gain.gain.setValueAtTime(0.001, startTime);
+          gain.gain.linearRampToValueAtTime(gainVal, startTime + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + duration + 0.05);
+        });
+      }
+
+      playHiHat(startTime, vol) {
+        if (!this.ctx || !this.noiseBuffer) return;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 7500;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(vol, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.0005, startTime + 0.045);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(startTime);
+        src.stop(startTime + 0.05);
+      }
+
+      // 煙火升空咻聲
+      playFireworkLaunch() {
+        if (!this.sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(920, now + 0.28);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.29);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      }
+
+      // 煙火璀璨炸裂聲
+      playFireworkBurst(pitchScale = 1) {
+        if (!this.sfxEnabled) return;
+        this.init();
+        if (!this.ctx || !this.noiseBuffer) return;
+        const now = this.ctx.currentTime;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1100 * pitchScale, now);
+        filter.frequency.exponentialRampToValueAtTime(280, now + 0.55);
+        filter.Q.value = 0.9;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now);
+        src.stop(now + 0.62);
+
+        // 加上星芒閃爍高頻叮聲
+        this.playBellNote(1318.5 * pitchScale, now + 0.04, 0.22, 0.03);
+      }
+
+      // 主角 AI 信運猴集氣科技音效
+      playHeroCharge(level = 1) {
+        if (!this.sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const base = 523.25 + level * 85;
+        [0, 0.06, 0.12].forEach((offset, idx) => {
+          this.playBellNote(base * (1 + idx * 0.25), now + offset, 0.28, 0.07);
+        });
+      }
+
+      // 跨年大匯演華麗禮樂音效
+      playGrandFanfare() {
+        if (!this.sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+        notes.forEach((f, idx) => {
+          this.playBellNote(f, now + idx * 0.075, 0.65, 0.085);
+        });
+      }
+
+      playPowerChime() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.playBellNote(880, now, 0.18, 0.05);
+        this.playBellNote(1318.5, now + 0.07, 0.25, 0.06);
+      }
+    }
+
+    const audioManager = new FestiveSynthAudio();
+
+    function updateAudioUI() {
+      const musicLabel = document.getElementById('musicBtnLabel');
+      const eqVis = document.getElementById('eqVisualizer');
+      const sfxLabel = document.getElementById('sfxBtnLabel');
+
+      if (audioManager.musicEnabled && audioManager.isPlayingMusic) {
+        musicLabel.textContent = '🎵 音樂 開';
+        eqVis.classList.add('playing');
+      } else if (audioManager.musicEnabled) {
+        musicLabel.textContent = '🎵 點擊啟動';
+        eqVis.classList.remove('playing');
+      } else {
+        musicLabel.textContent = '🔇 音樂 關';
+        eqVis.classList.remove('playing');
+      }
+
+      sfxLabel.textContent = audioManager.sfxEnabled ? '🔊 音效' : '🔈 靜音';
+    }
+
+    /*************************************************************************
+     * 3. 主角圖片「信運猴.png」載入、邊緣 Flood-Fill 智慧去背與 4 姿勢精準切幀
+     *    (嚴格保留白色 AI 背心不被誤刪；並提供精緻 3D 質感 Canvas 角色繪製備援)
+     *************************************************************************/
+    const heroCanvas = document.getElementById('heroCanvas');
+    const heroCtx = heroCanvas.getContext('2d');
+
+    const heroState = {
+      frames: [],           // 4 個獨立姿勢的離屏 Canvas
+      rawImage: null,       // 若跨域無法讀取像素時的原始 Image 備援
+      mode: 'loading',      // 'frames' | 'sprite' | 'procedural'
+      poseIndex: 0,         // 0:迎賓站立, 1:雙手比讚發光, 2:側向發射能量光球, 3:歡呼跳躍雙掌發光
+      energyCount: 0,       // 0 ~ 5 集氣值
+      glowPulse: 0
+    };
+
+    // 預設精準切分比例 (對應上傳圖片中 4 隻信運猴與尾巴的完整邊界)
+    const DEFAULT_SPLIT_RATIOS = [0.0, 0.256, 0.502, 0.755, 1.0];
+
+    function initHeroImage() {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          processHeroSpriteSheet(img);
+        } catch (err) {
+          console.warn('離屏像素處理受限，切換為直接影像裁切模式:', err);
+          heroState.rawImage = img;
+          heroState.mode = 'sprite';
+        }
+      };
+      img.onerror = () => {
+        console.info('使用內建高精細 3D 質感 AI 信運猴角色渲染備援');
+        heroState.mode = 'procedural';
+      };
+      img.src = '信運猴.png';
+    }
+
+    function processHeroSpriteSheet(img) {
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      if (!w || !h) throw new Error('Invalid image dimensions');
+
+      // 縮放到適中處理尺寸以確保瞬間完成 Flood-Fill 去背且畫質銳利
+      const maxProcessWidth = 1800;
+      const scale = w > maxProcessWidth ? maxProcessWidth / w : 1;
+      const pw = Math.round(w * scale);
+      const ph = Math.round(h * scale);
+
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = pw;
+      offCanvas.height = ph;
+      const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+      offCtx.drawImage(img, 0, 0, pw, ph);
+
+      // 讀取像素檢查四角是否為不透明白底 (包在 try/catch 以防本地 file:// 跨域限制)
+      const imgData = offCtx.getImageData(0, 0, pw, ph);
+      const data = imgData.data;
+
+      const corners = [
+        0,
+        (pw - 1) * 4,
+        (ph - 1) * pw * 4,
+        ((ph - 1) * pw + (pw - 1)) * 4
+      ];
+
+      let whiteOpaqueCorners = 0;
+      for (const idx of corners) {
+        const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+        if (a > 200 && r > 238 && g > 238 && b > 238) {
+          whiteOpaqueCorners++;
+        }
+      }
+
+      // 若四角為白色背景，執行「從四邊向內的 Flood-Fill 演算法」智慧去背
+      // 只會移除與外部背景相連的白色像素，角色身上的白色 AI 背心被身體輪廓包圍，100% 完整保留！
+      if (whiteOpaqueCorners >= 2) {
+        const totalPixels = pw * ph;
+        const visited = new Uint8Array(totalPixels);
+        const queue = new Int32Array(totalPixels);
+        let head = 0, tail = 0;
+
+        const isBgWhite = (pIdx) => {
+          const i = pIdx * 4;
+          const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+          if (a < 20) return true;
+          // 高亮度且低飽和度的背景白/淺灰邊緣
+          const maxC = Math.max(r, g, b);
+          const minC = Math.min(r, g, b);
+          return (r > 232 && g > 232 && b > 232 && (maxC - minC) < 22);
+        };
+
+        // 將四條邊界上的背景種子推入佇列
+        for (let x = 0; x < pw; x++) {
+          const topIdx = x;
+          const botIdx = (ph - 1) * pw + x;
+          if (isBgWhite(topIdx)) { visited[topIdx] = 1; queue[tail++] = topIdx; }
+          if (isBgWhite(botIdx)) { visited[botIdx] = 1; queue[tail++] = botIdx; }
+        }
+        for (let y = 1; y < ph - 1; y++) {
+          const leftIdx = y * pw;
+          const rightIdx = y * pw + (pw - 1);
+          if (isBgWhite(leftIdx)) { visited[leftIdx] = 1; queue[tail++] = leftIdx; }
+          if (isBgWhite(rightIdx)) { visited[rightIdx] = 1; queue[tail++] = rightIdx; }
+        }
+
+        // BFS Flood-Fill
+        while (head < tail) {
+          const curr = queue[head++];
+          const cx = curr % pw;
+          const cy = (curr - cx) / pw;
+
+          // 將確認為外部背景的像素設為全透明
+          data[curr * 4 + 3] = 0;
+
+          // 四方向擴展
+          if (cx > 0) {
+            const n = curr - 1;
+            if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
+          }
+          if (cx < pw - 1) {
+            const n = curr + 1;
+            if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
+          }
+          if (cy > 0) {
+            const n = curr - pw;
+            if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
+          }
+          if (cy < ph - 1) {
+            const n = curr + pw;
+            if (!visited[n] && isBgWhite(n)) { visited[n] = 1; queue[tail++] = n; }
+          }
+        }
+
+        // 邊緣柔化 (Feathering)：消除與透明背景相鄰 1px 的白邊鋸齒
+        for (let y = 1; y < ph - 1; y++) {
+          for (let x = 1; x < pw - 1; x++) {
+            const idx = y * pw + x;
+            if (visited[idx]) continue;
+            if (visited[idx - 1] || visited[idx + 1] || visited[idx - pw] || visited[idx + pw]) {
+              const p = idx * 4;
+              const lum = (data[p] + data[p + 1] + data[p + 2]) / 3;
+              if (lum > 225) {
+                data[p + 3] = Math.min(data[p + 3], 110);
+              }
+            }
+          }
+        }
+
+        offCtx.putImageData(imgData, 0, 0);
+      }
+
+      // 掃描垂直空白間隙以找出 4 個動作姿勢的最精準分隔線
+      const colHasPixel = new Uint8Array(pw);
+      for (let x = 0; x < pw; x++) {
+        let count = 0;
+        for (let y = 0; y < ph; y += 2) {
+          if (data[(y * pw + x) * 4 + 3] > 25) {
+            count++;
+            if (count > 3) { colHasPixel[x] = 1; break; }
+          }
+        }
+      }
+
+      // 在預設比例 [0.256, 0.502, 0.755] 附近尋找空白垂直間隙中心點
+      const splitX = [0];
+      const approxTargets = [0.256, 0.502, 0.755];
+      for (const ratio of approxTargets) {
+        const center = Math.round(pw * ratio);
+        const searchRadius = Math.round(pw * 0.055);
+        let bestX = center;
+        let bestDist = Infinity;
+
+        for (let x = Math.max(1, center - searchRadius); x <= Math.min(pw - 2, center + searchRadius); x++) {
+          if (!colHasPixel[x]) {
+            const d = Math.abs(x - center);
+            if (d < bestDist) {
+              bestDist = d;
+              bestX = x;
+            }
+          }
+        }
+        splitX.push(bestX);
+      }
+      splitX.push(pw);
+
+      // 建立 4 張置中對齊且保留完整手指與長尾巴的獨立姿勢畫格
+      const extractedFrames = [];
+      for (let i = 0; i < 4; i++) {
+        const sx = splitX[i];
+        const sw = Math.max(10, splitX[i + 1] - sx);
+
+        // 找出該畫格內實際非透明像素的 Bounding Box 以便完美置中對齊腳底與重心
+        let minX = sx + sw, maxX = sx, minY = ph, maxY = 0;
+        let found = false;
+        for (let y = 0; y < ph; y += 2) {
+          for (let x = sx; x < sx + sw; x += 2) {
+            if (data[(y * pw + x) * 4 + 3] > 25) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+              found = true;
+            }
+          }
+        }
+
+        const fCanvas = document.createElement('canvas');
+        fCanvas.width = 380;
+        fCanvas.height = 380;
+        const fCtx = fCanvas.getContext('2d');
+
+        if (found) {
+          const pad = 6;
+          const bx = Math.max(sx, minX - pad);
+          const by = Math.max(0, minY - pad);
+          const bw = Math.min(sx + sw - bx, (maxX - minX) + pad * 2);
+          const bh = Math.min(ph - by, (maxY - minY) + pad * 2);
+
+          const fitScale = Math.min(344 / bw, 344 / bh);
+          const dw = bw * fitScale;
+          const dh = bh * fitScale;
+          const dx = (380 - dw) / 2;
+          const dy = 366 - dh; // 腳底對齊舞台基準線
+          fCtx.drawImage(offCanvas, bx, by, bw, bh, dx, dy, dw, dh);
+        } else {
+          const fitScale = Math.min(350 / sw, 350 / ph);
+          const dw = sw * fitScale;
+          const dh = ph * fitScale;
+          fCtx.drawImage(offCanvas, sx, 0, sw, ph, (380 - dw) / 2, (380 - dh) / 2, dw, dh);
+        }
+
+        extractedFrames.push(fCanvas);
+      }
+
+      heroState.frames = extractedFrames;
+      heroState.mode = 'frames';
+    }
+
+    // 精緻 3D 質感「AI 信運猴」Canvas 備援繪製 (當圖片未找到時依然呈現一模一樣的角色造型與 4 種動作)
+    function drawProceduralLuckyMonkey(ctx, poseIdx, pulse) {
+      ctx.save();
+      ctx.translate(190, 205);
+
+      // 依姿勢微調身體動態角度
+      const bodyTilt = poseIdx === 1 ? -0.05 : poseIdx === 2 ? 0.06 : poseIdx === 3 ? -0.08 : 0;
+      const jumpOffset = poseIdx === 3 ? -14 : 0;
+      ctx.translate(0, jumpOffset);
+      ctx.rotate(bodyTilt);
+
+      // 1. 橘紅彎曲長猴尾
+      ctx.save();
+      ctx.strokeStyle = '#c43e1c';
+      ctx.lineWidth = 11;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (poseIdx === 1) {
+        ctx.moveTo(-18, 52);
+        ctx.bezierCurveTo(-78, 80, -95, 18, -68, 5);
+      } else {
+        ctx.moveTo(18, 52);
+        ctx.bezierCurveTo(88, 86, 108, 32, 86, 14);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. 雙腿與青色科技長靴
+      const drawBoot = (x, y, angle) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        // 藍色腿
+        ctx.fillStyle = '#0c56c2';
+        ctx.beginPath();
+        ctx.roundRect(-13, -8, 26, 40, 10);
+        ctx.fill();
+        // 青色長靴
+        const bootGrad = ctx.createLinearGradient(-18, 20, 20, 62);
+        bootGrad.addColorStop(0, '#2bb3c0');
+        bootGrad.addColorStop(1, '#167a8a');
+        ctx.fillStyle = bootGrad;
+        ctx.beginPath();
+        ctx.roundRect(-16, 22, 32, 36, 10);
+        ctx.roundRect(-24, 44, 44, 20, 10);
+        ctx.fill();
+        // 白色鞋底
+        ctx.fillStyle = '#e6f4f8';
+        ctx.beginPath();
+        ctx.roundRect(-24, 58, 44, 7, 4);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      if (poseIdx === 3) {
+        drawBoot(-26, 56, 0.25);
+        drawBoot(26, 64, -0.18);
+      } else {
+        drawBoot(-24, 64, 0.05);
+        drawBoot(24, 64, -0.05);
+      }
+
+      // 3. 藍色連身衣與白色印有 "AI" 字樣的科技背心
+      ctx.fillStyle = '#0e60d8';
+      ctx.beginPath();
+      ctx.roundRect(-34, 6, 68, 68, 22);
+      ctx.fill();
+
+      // 白色背心左右兩片與立領
+      const vestGrad = ctx.createLinearGradient(-40, 0, 40, 75);
+      vestGrad.addColorStop(0, '#ffffff');
+      vestGrad.addColorStop(1, '#dce6f2');
+      ctx.fillStyle = vestGrad;
+      // 左襟 (含 AI 字樣)
+      ctx.beginPath();
+      ctx.roundRect(-38, 4, 27, 64, 10);
+      ctx.fill();
+      // 右襟
+      ctx.beginPath();
+      ctx.roundRect(11, 4, 27, 64, 10);
+      ctx.fill();
+
+      // 胸口清晰 "AI" 標誌
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '900 15px Orbitron, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('AI', -24, 35);
+
+      // 4. 手臂與發光手掌 (依 4 種動作變化)
+      const drawArmAndHand = (sx, sy, ex, ey, glowingPalm) => {
+        ctx.save();
+        ctx.strokeStyle = '#c83e1b';
+        ctx.lineWidth = 15;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.quadraticCurveTo((sx + ex) / 2, sy + 14, ex, ey);
+        ctx.stroke();
+
+        // 膚色手掌
+        ctx.fillStyle = '#f2caa7';
+        ctx.beginPath();
+        ctx.arc(ex, ey, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 手指
+        for (let a = -1.2; a <= 1.2; a += 0.6) {
+          const fx = ex + Math.cos(a - Math.PI / 2) * 18;
+          const fy = ey + Math.sin(a - Math.PI / 2) * 18;
+          ctx.beginPath();
+          ctx.arc(fx, fy, 5.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 掌心青藍 AI 能量光球
+        if (glowingPalm) {
+          const r = 11 + Math.sin(pulse * 4) * 2.5;
+          const glow = ctx.createRadialGradient(ex, ey, 2, ex, ey, r * 2.1);
+          glow.addColorStop(0, '#ffffff');
+          glow.addColorStop(0.4, '#00f2fe');
+          glow.addColorStop(1, 'rgba(0, 242, 254, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(ex, ey, r * 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      };
+
+      if (poseIdx === 0) {
+        drawArmAndHand(-36, 22, -64, 66, false);
+        drawArmAndHand(36, 22, 64, 66, false);
+      } else if (poseIdx === 1) {
+        drawArmAndHand(-36, 22, -45, 10, false);
+        drawArmAndHand(36, 22, 76, 8, true);
+      } else if (poseIdx === 2) {
+        drawArmAndHand(-36, 22, -78, -6, true);
+        drawArmAndHand(36, 22, -42, 26, false);
+      } else {
+        drawArmAndHand(-36, 22, -82, 8, true);
+        drawArmAndHand(36, 22, 84, -22, true);
+      }
+
+      // 5. 頭部、大圓猴耳、橘紅翹髮與亮藍大眼
+      // 左右大圓耳
+      const drawEar = (ex, ey) => {
+        ctx.fillStyle = '#f2caa7';
+        ctx.beginPath();
+        ctx.arc(ex, ey, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#dfae87';
+        ctx.beginPath();
+        ctx.arc(ex, ey, 21, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      drawEar(-76, -54);
+      drawEar(76, -54);
+
+      // 橘紅頭殼與招牌左側微翹髮型
+      const hairGrad = ctx.createLinearGradient(0, -145, 0, -5);
+      hairGrad.addColorStop(0, '#e85d2a');
+      hairGrad.addColorStop(1, '#b83714');
+      ctx.fillStyle = hairGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, -58, 72, 62, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 頭頂招牌翹髮毛流
+      ctx.beginPath();
+      ctx.moveTo(-48, -104);
+      ctx.quadraticCurveTo(-72, -142, -32, -135);
+      ctx.quadraticCurveTo(-12, -132, 8, -116);
+      ctx.closePath();
+      ctx.fill();
+
+      // 溫暖膚色臉龐 (M 字心型猴臉輪廓)
+      const faceGrad = ctx.createRadialGradient(0, -54, 10, 0, -50, 65);
+      faceGrad.addColorStop(0, '#fce0c5');
+      faceGrad.addColorStop(1, '#eab993');
+      ctx.fillStyle = faceGrad;
+      ctx.beginPath();
+      ctx.arc(-25, -58, 38, 0, Math.PI * 2);
+      ctx.arc(25, -58, 38, 0, Math.PI * 2);
+      ctx.ellipse(0, -38, 58, 36, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 直橢圓亮藍大眼 + 高光眼神
+      const drawEye = (ex, ey) => {
+        const eyeGrad = ctx.createLinearGradient(ex, ey - 18, ex, ey + 18);
+        eyeGrad.addColorStop(0, '#0a58ca');
+        eyeGrad.addColorStop(1, '#38bdf8');
+        ctx.fillStyle = eyeGrad;
+        ctx.beginPath();
+        ctx.ellipse(ex, ey, 11, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // 眼神白高光
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(ex - 3.5, ey - 7, 3.5, 5.5, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      drawEye(-25, -56);
+      drawEye(25, -56);
+
+      // 微笑嘴巴
+      ctx.strokeStyle = '#9c5a3c';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (poseIdx === 3) {
+        ctx.fillStyle = '#d96b52';
+        ctx.arc(0, -30, 10, 0, Math.PI);
+        ctx.fill();
+      } else {
+        ctx.arc(0, -34, 12, 0.2 * Math.PI, 0.8 * Math.PI);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    // 每幀渲染主角舞台畫布 (加上科技能量環特效)
+    function renderHeroStage(dt) {
+      heroState.glowPulse += dt;
+      heroCtx.clearRect(0, 0, 380, 380);
+
+      // 背後柔和科技光圈襯托主角清晰明亮
+      const auraGrad = heroCtx.createRadialGradient(190, 200, 20, 190, 200, 168);
+      auraGrad.addColorStop(0, 'rgba(0, 242, 254, 0.26)');
+      auraGrad.addColorStop(0.55, 'rgba(79, 172, 254, 0.10)');
+      auraGrad.addColorStop(1, 'rgba(0, 242, 254, 0)');
+      heroCtx.fillStyle = auraGrad;
+      heroCtx.beginPath();
+      heroCtx.arc(190, 200, 168, 0, Math.PI * 2);
+      heroCtx.fill();
+
+      // 繪製當前姿勢主角
+      if (heroState.mode === 'frames' && heroState.frames[heroState.poseIndex]) {
+        heroCtx.drawImage(heroState.frames[heroState.poseIndex], 0, 0);
+      } else if (heroState.mode === 'sprite' && heroState.rawImage) {
+        const img = heroState.rawImage;
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const sx = iw * DEFAULT_SPLIT_RATIOS[heroState.poseIndex];
+        const sw = iw * (DEFAULT_SPLIT_RATIOS[heroState.poseIndex + 1] - DEFAULT_SPLIT_RATIOS[heroState.poseIndex]);
+        const scale = Math.min(350 / sw, 350 / ih);
+        const dw = sw * scale;
+        const dh = ih * scale;
+        heroCtx.drawImage(img, sx, 0, sw, ih, (380 - dw) / 2, 366 - dh, dw, dh);
+      } else {
+        drawProceduralLuckyMonkey(heroCtx, heroState.poseIndex, heroState.glowPulse);
+      }
+
+      // 環繞主角上升的懸浮幸運光點
+      for (let i = 0; i < 6; i++) {
+        const angle = heroState.glowPulse * 1.6 + (i * Math.PI / 3);
+        const rx = 190 + Math.cos(angle) * 128;
+        const ry = 230 + Math.sin(angle * 1.3) * 65 - (i * 12);
+        heroCtx.fillStyle = i % 2 === 0 ? 'rgba(0, 242, 254, 0.85)' : 'rgba(255, 209, 102, 0.9)';
+        heroCtx.beginPath();
+        heroCtx.arc(rx, ry, 2.8 + Math.sin(heroState.glowPulse * 3 + i) * 1.2, 0, Math.PI * 2);
+        heroCtx.fill();
+      }
+    }
+
+    /*************************************************************************
+     * 4. 主場景 Canvas：明亮科技夜景、3D 視差、台北 101、無人機燈光秀與煙火系統
+     *************************************************************************/
+    const canvas = document.getElementById('sceneCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // 3D 視差狀態 (滑鼠移動與手機觸控拖曳)
+    const parallax = {
+      targetX: 0,
+      targetY: 0,
+      currX: 0,
+      currY: 0
+    };
+
+    // 台北 101 幾何點擊判定區
+    const taipei101Bounds = {
+      cx: 0,
+      baseY: 0,
+      topY: 0,
+      spireTopY: 0,
+      halfWidth: 50,
+      tierCoords: [] // 儲存 8 節竹節座標供環繞式煙火發射
+    };
+
+    // 夜空環境閃光 (煙火綻放時柔和照亮夜空)
+    let skyFlashIntensity = 0;
+
+    // 星星陣列
+    let stars = [];
+    // 遠景城市建築陣列
+    let skylineBuildings = [];
+
+    function initEnvironmentElements() {
+      stars = [];
+      const starCount = Math.min(160, Math.floor((viewW * viewH) / 7500));
+      for (let i = 0; i < starCount; i++) {
+        stars.push({
+          x: Math.random(),
+          y: Math.random() * 0.62,
+          r: Math.random() * 1.7 + 0.5,
+          phase: Math.random() * Math.PI * 2,
+          speed: 1.2 + Math.random() * 2.5,
+          color: Math.random() > 0.75 ? '#a5f3fc' : (Math.random() > 0.5 ? '#fde68a' : '#ffffff')
+        });
+      }
+
+      // 產生明亮有層次的信義區科技天際線大樓
+      skylineBuildings = [];
+      const bCount = Math.max(18, Math.floor(viewW / 55));
+      for (let i = 0; i < bCount; i++) {
+        const normX = i / bCount;
+        // 避開台北 101 主體位置 (約在 0.74 附近) 讓 101 鶴立雞群
+        const distTo101 = Math.abs(normX - 0.74);
+        const maxH = distTo101 < 0.08 ? 0.11 : 0.18;
+        skylineBuildings.push({
+          normX,
+          wRatio: (1 / bCount) * (0.72 + Math.random() * 0.35),
+          hRatio: 0.06 + Math.random() * maxH,
+          hue: Math.random() > 0.5 ? 195 : 215,
+          winSeed: Math.floor(Math.random() * 1000)
+        });
+      }
+    }
+
+    /*************************************************************************
+     * 5. 高空科技無人機編隊燈光秀 (360 顆高亮度發光無人機，純白核心+霓虹光暈)
+     *************************************************************************/
+    const DRONE_COUNT = 360;
+    const drones = [];
+    let currentDroneFormation = 0;
+    let droneAutoSwitchTimer = 0;
+    const DRONE_SWITCH_INTERVAL = 8.5; // 秒
+
+    const DRONE_PALETTES = [
+      ['#00f2fe', '#ffd166', '#4facfe'], // 0: 2027
+      ['#ffd166', '#ff5e9c', '#00f2fe'], // 1: 新年快樂
+      ['#00f2fe', '#a8ff78', '#ffd166'], // 2: HAPPY 2027
+      ['#00f2fe', '#c471ed', '#ffd166'], // 3: AI ★ 未來
+      ['#ff4d94', '#ffd166', '#00f2fe']  // 4: ♥ TAIPEI
+    ];
+
+    function initDrones() {
+      drones.length = 0;
+      for (let i = 0; i < DRONE_COUNT; i++) {
+        drones.push({
+          x: viewW * (0.15 + Math.random() * 0.45),
+          y: viewH * (0.15 + Math.random() * 0.25),
+          tx: viewW * 0.35,
+          ty: viewH * 0.25,
+          color: '#00f2fe',
+          phase: Math.random() * Math.PI * 2,
+          speed: 2.8 + Math.random() * 1.8
+        });
+      }
+      computeDroneFormationTargets(0);
+    }
+
+    // 離屏點陣採樣器：將文字與幾何圖案轉為極度清晰易讀的無人機編隊座標
+    function computeDroneFormationTargets(formationIdx) {
+      currentDroneFormation = formationIdx;
+      const sampleW = 260;
+      const sampleH = 110;
+      const sCanvas = document.createElement('canvas');
+      sCanvas.width = sampleW;
+      sCanvas.height = sampleH;
+      const sCtx = sCanvas.getContext('2d');
+
+      sCtx.clearRect(0, 0, sampleW, sampleH);
+      sCtx.fillStyle = '#ffffff';
+      sCtx.textAlign = 'center';
+      sCtx.textBaseline = 'middle';
+
+      if (formationIdx === 0) {
+        // 1. 巨型立體霓虹數字 2027 + 左右星芒
+        sCtx.font = '900 66px Orbitron, "Noto Sans TC", sans-serif';
+        sCtx.fillText('2027', sampleW / 2, sampleH / 2 + 2);
+        drawStarOnSample(sCtx, 24, 26, 10);
+        drawStarOnSample(sCtx, sampleW - 24, 26, 10);
+      } else if (formationIdx === 1) {
+        // 2. 新年快樂 (粗體清晰筆畫)
+        sCtx.font = '900 50px "Noto Sans TC", sans-serif';
+        sCtx.fillText('新年快樂', sampleW / 2, sampleH / 2 + 2);
+      } else if (formationIdx === 2) {
+        // 3. HAPPY 2027 雙排英文字樣
+        sCtx.font = '900 34px Orbitron, sans-serif';
+        sCtx.fillText('HAPPY', sampleW / 2, 32);
+        sCtx.font = '900 44px Orbitron, sans-serif';
+        sCtx.fillText('2027', sampleW / 2, 78);
+      } else if (formationIdx === 3) {
+        // 4. AI ★ 未來 + 科技星環
+        sCtx.font = '900 42px "Noto Sans TC", Orbitron, sans-serif';
+        sCtx.fillText('AI ★ 未來', sampleW / 2, sampleH / 2 + 2);
+        sCtx.strokeStyle = '#ffffff';
+        sCtx.lineWidth = 3;
+        sCtx.beginPath();
+        sCtx.roundRect(14, 14, sampleW - 28, sampleH - 28, 18);
+        sCtx.stroke();
+      } else {
+        // 5. ♥ TAIPEI 跳動霓虹愛心與字樣
+        sCtx.font = '900 42px Orbitron, sans-serif';
+        sCtx.fillText('♥ TAIPEI', sampleW / 2, sampleH / 2 + 2);
+      }
+
+      // 採用網格掃描取樣以確保筆畫均勻不重疊、字體極度清晰
+      const pixels = sCtx.getImageData(0, 0, sampleW, sampleH).data;
+      let candidates = [];
+      for (let step = 3; step >= 2; step--) {
+        candidates = [];
+        for (let y = 0; y < sampleH; y += step) {
+          for (let x = 0; x < sampleW; x += step) {
+            if (pixels[(y * sampleW + x) * 4 + 3] > 128) {
+              candidates.push({ nx: x / sampleW, ny: y / sampleH });
+            }
+          }
+        }
+        if (candidates.length >= DRONE_COUNT) break;
+      }
+
+      // 計算無人機表演在夜空左上方至中上方的開闊投影區域 (不與右側台北 101 重疊)
+      const isMobile = viewW < 680;
+      const boxCenterX = isMobile ? viewW * 0.40 : viewW * 0.37;
+      const boxCenterY = isMobile ? viewH * 0.23 : viewH * 0.25;
+      const boxW = isMobile ? Math.min(viewW * 0.72, 310) : Math.min(viewW * 0.46, 520);
+      const boxH = boxW * (sampleH / sampleW);
+
+      const palette = DRONE_PALETTES[formationIdx % DRONE_PALETTES.length];
+
+      for (let i = 0; i < DRONE_COUNT; i++) {
+        const d = drones[i];
+        if (candidates.length > 0) {
+          const idx = Math.floor((i / DRONE_COUNT) * candidates.length);
+          const pt = candidates[idx];
+          d.tx = (boxCenterX - boxW / 2) + pt.nx * boxW;
+          d.ty = (boxCenterY - boxH / 2) + pt.ny * boxH;
+          // 依水平位置漸變色彩，清晰又璀璨
+          const colorIdx = Math.floor(pt.nx * palette.length) % palette.length;
+          d.color = palette[colorIdx];
+        } else {
+          const angle = (i / DRONE_COUNT) * Math.PI * 2;
+          d.tx = boxCenterX + Math.cos(angle) * 100;
+          d.ty = boxCenterY + Math.sin(angle) * 50;
+          d.color = palette[0];
+        }
+      }
+
+      // 更新下方按鈕高亮狀態
+      document.querySelectorAll('.drone-tab').forEach((btn, idx) => {
+        if (idx === formationIdx) {
+          btn.className = 'drone-tab tech-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-cyan-400/35 border border-cyan-300 text-white whitespace-nowrap shadow shadow-cyan-400/30';
+        } else {
+          btn.className = 'drone-tab tech-btn px-2.5 py-1 rounded-xl text-xs font-medium text-cyan-100/85 hover:bg-white/10 border border-transparent whitespace-nowrap';
+        }
+      });
+    }
+
+    function drawStarOnSample(sCtx, cx, cy, outerR) {
+      sCtx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? outerR : outerR * 0.42;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        const x = cx + Math.cos(a) * r;
+        const y = cy + Math.sin(a) * r;
+        if (i === 0) sCtx.moveTo(x, y);
+        else sCtx.lineTo(x, y);
+      }
+      sCtx.closePath();
+      sCtx.fill();
+    }
+
+    function updateAndDrawDrones(dt, timeSec) {
+      droneAutoSwitchTimer += dt;
+      if (droneAutoSwitchTimer >= DRONE_SWITCH_INTERVAL) {
+        droneAutoSwitchTimer = 0;
+        computeDroneFormationTargets((currentDroneFormation + 1) % 5);
+      }
+
+      const pxOffset = parallax.currX * 16;
+      const pyOffset = parallax.currY * 12;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      for (let i = 0; i < drones.length; i++) {
+        const d = drones[i];
+        // 平滑彈簧趨近目標點
+        const lerp = Math.min(1, d.speed * dt);
+        d.x += (d.tx - d.x) * lerp;
+        d.y += (d.ty - d.y) * lerp;
+
+        // 微幅空中懸浮呼吸感
+        const hoverX = Math.sin(timeSec * 2.2 + d.phase) * 1.1;
+        const hoverY = Math.cos(timeSec * 2.0 + d.phase) * 1.1;
+        const drawX = d.x + hoverX + pxOffset;
+        const drawY = d.y + hoverY + pyOffset;
+
+        const twinkle = 0.85 + 0.15 * Math.sin(timeSec * 5 + d.phase);
+
+        // 外層霓虹光暈
+        ctx.fillStyle = d.color;
+        ctx.globalAlpha = 0.42 * twinkle;
+        ctx.beginPath();
+        ctx.arc(drawX, drawY, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 中層高亮色環
+        ctx.globalAlpha = 0.88 * twinkle;
+        ctx.beginPath();
+        ctx.arc(drawX, drawY, 2.7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 內層純白高亮核心 (確保字樣在夜空中極度清晰明亮)
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = 0.98;
+        ctx.beginPath();
+        ctx.arc(drawX, drawY, 1.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    /*************************************************************************
+     * 6. 煙火、主角幸運能量光束與跨年金色星芒彩帶特效系統
+     *************************************************************************/
+    const rockets = [];
+    const sparks = [];
+    const energyBeams = [];
+    const confettiList = [];
+
+    const FIREWORK_COLORS = [
+      ['#ffd166', '#ffb703', '#ffffff'], // 璀璨金錦冠
+      ['#00f2fe', '#4facfe', '#e0f2fe'], // 霓虹科技青
+      ['#ff4d94', '#ff85b3', '#fff0f6'], // 洋紅菊花
+      ['#72efdd', '#80ffdb', '#ffffff'], // 翡翠極光綠
+      ['#c77dff', '#e0aaff', '#ffd166']  // 紫金皇冠
+    ];
+
+    // 從地面發射升空至點擊位置的煙火火箭
+    function launchFireworkTo(targetX, targetY, customType = null) {
+      const startX = targetX + (Math.random() - 0.5) * 70;
+      const startY = viewH * 0.84;
+      const palette = FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)];
+      rockets.push({
+        x: startX,
+        y: startY,
+        sx: startX,
+        sy: startY,
+        tx: targetX,
+        ty: Math.min(targetY, viewH * 0.72),
+        progress: 0,
+        speed: 1.65 + Math.random() * 0.45,
+        palette,
+        type: customType || ['chrysanthemum', 'ring', 'heart', 'star', 'crown'][Math.floor(Math.random() * 5)],
+        trail: []
+      });
+      audioManager.playFireworkLaunch();
+    }
+
+    // 在指定座標直接引爆多層次高亮度跨年煙火
+    function createFireworkExplosion(x, y, type = 'chrysanthemum', palette = null, scale = 1) {
+      const colors = palette || FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)];
+      skyFlashIntensity = Math.min(0.45, skyFlashIntensity + 0.14 * scale);
+      audioManager.playFireworkBurst(0.85 + Math.random() * 0.35);
+
+      const count = Math.floor((type === 'ring' ? 54 : 76) * scale);
+
+      for (let i = 0; i < count; i++) {
+        let vx = 0, vy = 0;
+        const baseSpeed = (110 + Math.random() * 135) * scale;
+
+        if (type === 'heart') {
+          // 愛心方程式煙火
+          const t = (i / count) * Math.PI * 2;
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+          vx = hx * 9.2 * scale;
+          vy = hy * 9.2 * scale;
+        } else if (type === 'star') {
+          // 五芒星芒煙火
+          const t = (i / count) * Math.PI * 2;
+          const starMod = 0.62 + 0.45 * Math.cos(5 * t);
+          vx = Math.cos(t) * 195 * starMod * scale;
+          vy = Math.sin(t) * 195 * starMod * scale;
+        } else if (type === 'ring') {
+          // 雙層科技霓虹光環
+          const t = (i / count) * Math.PI * 2;
+          const ringR = (i % 2 === 0 ? 185 : 115) * scale;
+          vx = Math.cos(t) * ringR;
+          vy = Math.sin(t) * ringR;
+        } else {
+          // 錦冠 / 菊花球狀立體爆炸
+          const angle = Math.random() * Math.PI * 2;
+          const radiusFactor = Math.sqrt(Math.random());
+          vx = Math.cos(angle) * baseSpeed * (0.45 + 0.75 * radiusFactor);
+          vy = Math.sin(angle) * baseSpeed * (0.45 + 0.75 * radiusFactor);
+        }
+
+        sparks.push({
+          x,
+          y,
+          vx,
+          vy,
+          gravity: type === 'crown' ? 145 : 105,
+          drag: 0.965,
+          alpha: 1,
+          decay: 0.52 + Math.random() * 0.35,
+          size: (2.0 + Math.random() * 1.8) * Math.min(1.3, scale),
+          color: colors[i % colors.length],
+          twinkle: Math.random() > 0.4,
+          prevX: x,
+          prevY: y
+        });
+      }
+    }
+
+    // 台北 101 全棟環繞式跨年煙火秀 (由下而上 8 個竹節左右對稱傾瀉發射 + 塔尖皇冠禮花)
+    let is101ShowRunning = false;
+    function triggerTaipei101TowerShow() {
+      if (is101ShowRunning) return;
+      is101ShowRunning = true;
+
+      // 隱藏提示標籤讓視覺更純粹
+      const hintEl = document.getElementById('taipei101Hint');
+      if (hintEl) hintEl.style.opacity = '0.25';
+
+      const tiers = taipei101Bounds.tierCoords;
+      tiers.forEach((tier, idx) => {
+        setTimeout(() => {
+          const palette = FIREWORK_COLORS[idx % FIREWORK_COLORS.length];
+          // 左右竹節對稱向外噴射金色與霓虹煙火束
+          spawn101SidePlume(tier.leftX, tier.topY, -1, palette);
+          spawn101SidePlume(tier.rightX, tier.topY, 1, palette);
+          audioManager.playFireworkBurst(0.9 + idx * 0.06);
+          skyFlashIntensity = Math.min(0.5, skyFlashIntensity + 0.09);
+        }, idx * 145);
+      });
+
+      // 塔尖盛大皇冠煙火齊發
+      setTimeout(() => {
+        createFireworkExplosion(
+          taipei101Bounds.cx,
+          taipei101Bounds.spireTopY - 12,
+          'crown',
+          ['#ffd166', '#00f2fe', '#ff4d94', '#ffffff'],
+          1.35
+        );
+        createFireworkExplosion(
+          taipei101Bounds.cx,
+          taipei101Bounds.spireTopY - 18,
+          'ring',
+          ['#00f2fe', '#ffd166', '#ffffff'],
+          1.15
+        );
+        is101ShowRunning = false;
+      }, tiers.length * 145 + 160);
+    }
+
+    function spawn101SidePlume(x, y, dir, palette) {
+      for (let i = 0; i < 24; i++) {
+        const spreadAngle = (dir === -1 ? Math.PI * 0.82 : Math.PI * 0.18) + (Math.random() - 0.5) * 0.55;
+        const speed = 130 + Math.random() * 145;
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(spreadAngle) * speed,
+          vy: Math.sin(spreadAngle) * speed - 65,
+          gravity: 155,
+          drag: 0.96,
+          alpha: 1,
+          decay: 0.65 + Math.random() * 0.3,
+          size: 2.2 + Math.random() * 1.4,
+          color: palette[i % palette.length],
+          twinkle: true,
+          prevX: x,
+          prevY: y
+        });
+      }
+    }
+
+    // 主角掌心發射「青金雙色 AI 幸運能量光束」射向夜空與台北 101
+    function fireHeroLuckyBeam(to101 = false) {
+      const heroRect = document.getElementById('heroInteractiveBtn').getBoundingClientRect();
+      const startX = heroRect.left + heroRect.width * 0.72;
+      const startY = heroRect.top + heroRect.height * 0.42;
+
+      const targetX = to101
+        ? taipei101Bounds.cx
+        : viewW * (0.35 + Math.random() * 0.42);
+      const targetY = to101
+        ? taipei101Bounds.topY + 40
+        : viewH * (0.16 + Math.random() * 0.24);
+
+      energyBeams.push({
+        sx: startX,
+        sy: startY,
+        cx: (startX + targetX) / 2 - 40,
+        cy: Math.min(startY, targetY) - 110,
+        tx: targetX,
+        ty: targetY,
+        progress: 0,
+        to101
+      });
+    }
+
+    // 全畫面飄落璀璨金色星芒彩帶 (跨年大匯演高潮)
+    function spawnGoldenConfetti(amount = 95) {
+      const colors = ['#ffd166', '#00f2fe', '#ff4d94', '#fff3b0', '#72efdd'];
+      for (let i = 0; i < amount; i++) {
+        confettiList.push({
+          x: Math.random() * viewW,
+          y: -20 - Math.random() * viewH * 0.35,
+          vx: (Math.random() - 0.5) * 70,
+          vy: 75 + Math.random() * 110,
+          size: 5 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 7,
+          color: colors[i % colors.length],
+          alpha: 1
+        });
+      }
+    }
+
+    /*************************************************************************
+     * 7. 台北 101 大樓高精細明亮繪製 (8 節外斜竹節、如意雲紋、動態 LED 外牆與探照燈)
+     *************************************************************************/
+    const LED_MESSAGES = ['2027', 'TAIPEI', '新年快樂', 'AI ★ 27'];
+
+    function drawTaipei101(timeSec) {
+      const px = parallax.currX * 26;
+      const py = parallax.currY * 14;
+
+      const isMobile = viewW < 640;
+      const cx = (isMobile ? viewW * 0.78 : viewW * 0.76) + px;
+      const horizonY = viewH * 0.83 + py;
+
+      // 整體高度清晰修長，在任何螢幕比例皆完整呈現基座、8節竹節與尖塔
+      const totalTowerH = Math.min(viewH * 0.66, isMobile ? 430 : 540);
+      const baseH = totalTowerH * 0.17;
+      const tierH = (totalTowerH * 0.65) / 8;
+      const spireH = totalTowerH * 0.18;
+      const baseW = Math.max(46, totalTowerH * 0.125);
+
+      // 更新點擊區域座標
+      taipei101Bounds.cx = cx;
+      taipei101Bounds.baseY = horizonY;
+      taipei101Bounds.topY = horizonY - baseH - tierH * 8;
+      taipei101Bounds.spireTopY = taipei101Bounds.topY - spireH;
+      taipei101Bounds.halfWidth = baseW * 0.8;
+      taipei101Bounds.tierCoords = [];
+
+      ctx.save();
+
+      // 1. 頂部交叉動態探照燈光束 (營造跨年演唱會與盛典明亮感)
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let b = -1; b <= 1; b += 2) {
+        const swing = Math.sin(timeSec * 1.1 + (b > 0 ? 0 : 1.5)) * 0.35 + b * 0.38;
+        const beamLen = viewH * 0.65;
+        const bx = cx + Math.sin(swing) * beamLen;
+        const by = taipei101Bounds.topY - Math.cos(swing) * beamLen;
+
+        const beamGrad = ctx.createLinearGradient(cx, taipei101Bounds.topY, bx, by);
+        beamGrad.addColorStop(0, 'rgba(0, 242, 254, 0.36)');
+        beamGrad.addColorStop(0.5, 'rgba(255, 209, 102, 0.14)');
+        beamGrad.addColorStop(1, 'rgba(0, 242, 254, 0)');
+
+        ctx.strokeStyle = beamGrad;
+        ctx.lineWidth = 26;
+        ctx.beginPath();
+        ctx.moveTo(cx, taipei101Bounds.topY + 10);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 2. 大樓背後璀璨環境背光
+      const towerGlow = ctx.createRadialGradient(
+        cx, horizonY - totalTowerH * 0.48, 15,
+        cx, horizonY - totalTowerH * 0.48, totalTowerH * 0.55
+      );
+      towerGlow.addColorStop(0, 'rgba(0, 242, 254, 0.22)');
+      towerGlow.addColorStop(0.6, 'rgba(255, 209, 102, 0.08)');
+      towerGlow.addColorStop(1, 'rgba(0, 242, 254, 0)');
+      ctx.fillStyle = towerGlow;
+      ctx.beginPath();
+      ctx.arc(cx, horizonY - totalTowerH * 0.48, totalTowerH * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. 穩重上窄下寬梯形基座 (1~26樓)
+      const baseTopY = horizonY - baseH;
+      const baseBottomHalf = baseW * 0.66;
+      const baseTopHalf = baseW * 0.48;
+
+      const glassGrad = ctx.createLinearGradient(cx - baseBottomHalf, baseTopY, cx + baseBottomHalf, horizonY);
+      glassGrad.addColorStop(0, '#164e78');
+      glassGrad.addColorStop(0.5, '#2274a5');
+      glassGrad.addColorStop(1, '#123d63');
+
+      ctx.fillStyle = glassGrad;
+      ctx.strokeStyle = '#67e8f9';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(cx - baseBottomHalf, horizonY);
+      ctx.lineTo(cx + baseBottomHalf, horizonY);
+      ctx.lineTo(cx + baseTopHalf, baseTopY);
+      ctx.lineTo(cx - baseTopHalf, baseTopY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 基座古銅金圓盤圖騰裝飾
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, baseTopY + baseH * 0.35, baseTopHalf * 0.32, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 4. 標誌性 8 節外斜竹節結構 (由下而上繪製)
+      const ledWord = LED_MESSAGES[Math.floor(timeSec / 3.2) % LED_MESSAGES.length];
+
+      for (let i = 0; i < 8; i++) {
+        const yBottom = baseTopY - i * tierH;
+        const yTop = yBottom - tierH;
+        const taper = 1 - i * 0.022;
+        const bHalf = baseW * 0.44 * taper;
+        const tHalf = baseW * 0.56 * taper; // 上寬下窄外斜竹節招牌造型
+
+        taipei101Bounds.tierCoords.push({
+          leftX: cx - tHalf,
+          rightX: cx + tHalf,
+          topY: yTop
+        });
+
+        // 翡翠青藍明亮玻璃帷幕
+        const tGrad = ctx.createLinearGradient(cx - tHalf, yTop, cx + tHalf, yBottom);
+        tGrad.addColorStop(0, '#134e6f');
+        tGrad.addColorStop(0.38, '#2589bd');
+        tGrad.addColorStop(0.68, '#1b6ca8');
+        tGrad.addColorStop(1, '#0f3c5c');
+
+        ctx.fillStyle = tGrad;
+        ctx.beginPath();
+        ctx.moveTo(cx - bHalf, yBottom);
+        ctx.lineTo(cx + bHalf, yBottom);
+        ctx.lineTo(cx + tHalf, yTop);
+        ctx.lineTo(cx - tHalf, yTop);
+        ctx.closePath();
+        ctx.fill();
+
+        // 明亮室內樓層水平燈帶
+        ctx.strokeStyle = 'rgba(165, 243, 252, 0.38)';
+        ctx.lineWidth = 1;
+        for (let row = 1; row <= 3; row++) {
+          const ry = yBottom - (tierH * row) / 4;
+          const rw = bHalf + ((tHalf - bHalf) * row) / 4;
+          ctx.beginPath();
+          ctx.moveTo(cx - rw + 3, ry);
+          ctx.lineTo(cx + rw - 3, ry);
+          ctx.stroke();
+        }
+
+        // 外框霓虹青與金色雙重勾邊
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // 竹節頂部金色發光簷口與兩側如意雲紋耳飾
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - tHalf - 2, yTop);
+        ctx.lineTo(cx + tHalf + 2, yTop);
+        ctx.stroke();
+
+        // 中央發光如意雙環標誌
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.arc(cx, yTop + 3.5, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 動態 T-Pad 外牆 LED 網格文字跑馬秀 (顯示於上方 4~7 竹節)
+        const charIndex = 7 - i;
+        if (charIndex >= 0 && charIndex < ledWord.length) {
+          const ch = ledWord[charIndex];
+          ctx.save();
+          ctx.fillStyle = '#fef08a';
+          ctx.shadowColor = '#00f2fe';
+          ctx.shadowBlur = 8;
+          ctx.font = `900 ${Math.max(11, Math.floor(tierH * 0.62))}px Orbitron, "Noto Sans TC", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(ch, cx, (yTop + yBottom) / 2 + 1);
+          ctx.restore();
+        }
+      }
+
+      // 5. 頂部通訊塔座與發光尖塔 (Spire)
+      const roofY = baseTopY - 8 * tierH;
+      const neckW = baseW * 0.22;
+      const neckH = spireH * 0.28;
+
+      ctx.fillStyle = '#1e6b9b';
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.rect(cx - neckW, roofY - neckH, neckW * 2, neckH);
+      ctx.fill();
+      ctx.stroke();
+
+      // 塔尖金青漸層光柱
+      const spireTop = roofY - spireH;
+      const spireGrad = ctx.createLinearGradient(cx, spireTop, cx, roofY - neckH);
+      spireGrad.addColorStop(0, '#ffffff');
+      spireGrad.addColorStop(0.4, '#00f2fe');
+      spireGrad.addColorStop(1, '#ffd166');
+      ctx.strokeStyle = spireGrad;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(cx, roofY - neckH);
+      ctx.lineTo(cx, spireTop);
+      ctx.stroke();
+
+      // 塔尖呼吸閃爍警示星芒
+      const beaconR = 4.5 + Math.sin(timeSec * 6) * 2;
+      const beaconGlow = ctx.createRadialGradient(cx, spireTop, 1, cx, spireTop, beaconR * 3.5);
+      beaconGlow.addColorStop(0, '#ffffff');
+      beaconGlow.addColorStop(0.35, '#ffd166');
+      beaconGlow.addColorStop(1, 'rgba(0, 242, 254, 0)');
+      ctx.fillStyle = beaconGlow;
+      ctx.beginPath();
+      ctx.arc(cx, spireTop, beaconR * 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+
+      // 同步定位「點擊 101 或夜空施放煙火」精緻浮動標籤於 101 左側不遮擋處
+      const hintEl = document.getElementById('taipei101Hint');
+      if (hintEl) {
+        const labelX = Math.max(12, Math.min(viewW - 210, cx - baseW * 0.7 - 195));
+        const labelY = Math.max(76, roofY + tierH * 2.2);
+        hintEl.style.left = `${labelX}px`;
+        hintEl.style.top = `${labelY}px`;
+      }
+    }
+
+    /*************************************************************************
+     * 8. 明亮璀璨的科技夜景渲染管線 (極光、星辰、天際線、全息地平線網格、水面璀璨倒影)
+     *************************************************************************/
+    function renderMainScene(dt, timeSec) {
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      // 1. 高明度午夜寶藍至霓虹靛藍漸層夜空 (清楚明亮絕不昏暗)
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, viewH * 0.85);
+      skyGrad.addColorStop(0, '#081838');
+      skyGrad.addColorStop(0.45, '#102d63');
+      skyGrad.addColorStop(0.82, '#1b4688');
+      skyGrad.addColorStop(1, '#245ca8');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      // 煙火綻放時柔和照亮夜空
+      if (skyFlashIntensity > 0.005) {
+        ctx.fillStyle = `rgba(125, 225, 255, ${skyFlashIntensity * 0.35})`;
+        ctx.fillRect(0, 0, viewW, viewH);
+        skyFlashIntensity *= Math.pow(0.18, dt);
+      }
+
+      // 2. 流動極光與全息霓虹雲彩光帶
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let band = 0; band < 2; band++) {
+        const yBase = viewH * (0.22 + band * 0.14) + parallax.currY * 8;
+        const auroraGrad = ctx.createLinearGradient(0, yBase - 65, viewW, yBase + 65);
+        if (band === 0) {
+          auroraGrad.addColorStop(0, 'rgba(0, 242, 254, 0)');
+          auroraGrad.addColorStop(0.35, 'rgba(0, 242, 254, 0.12)');
+          auroraGrad.addColorStop(0.7, 'rgba(120, 115, 245, 0.11)');
+          auroraGrad.addColorStop(1, 'rgba(0, 242, 254, 0)');
+        } else {
+          auroraGrad.addColorStop(0, 'rgba(255, 209, 102, 0)');
+          auroraGrad.addColorStop(0.45, 'rgba(79, 172, 254, 0.11)');
+          auroraGrad.addColorStop(0.8, 'rgba(255, 77, 148, 0.09)');
+          auroraGrad.addColorStop(1, 'rgba(255, 209, 102, 0)');
+        }
+        ctx.fillStyle = auroraGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, yBase + 90);
+        for (let x = 0; x <= viewW; x += 60) {
+          const wave = Math.sin(x * 0.004 + timeSec * (0.6 + band * 0.3) + band) * 32;
+          ctx.lineTo(x, yBase + wave);
+        }
+        ctx.lineTo(viewW, yBase + 130);
+        ctx.lineTo(0, yBase + 130);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3. 閃爍星辰 (遠景視差層)
+      const starPx = parallax.currX * 8;
+      const starPy = parallax.currY * 6;
+      for (const s of stars) {
+        const alpha = 0.45 + 0.55 * Math.sin(timeSec * s.speed + s.phase);
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(s.x * viewW + starPx, s.y * viewH + starPy, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // 4. 高空科技無人機編隊燈光秀
+      updateAndDrawDrones(dt, timeSec);
+
+      // 5. 遠景璀璨信義區科技天際線與建築燈窗
+      const horizonY = viewH * 0.83 + parallax.currY * 14;
+      const cityPx = parallax.currX * 16;
+
+      // 地平線明亮霓虹光暈襯底
+      const horizonGlow = ctx.createLinearGradient(0, horizonY - 120, 0, horizonY + 20);
+      horizonGlow.addColorStop(0, 'rgba(0, 242, 254, 0)');
+      horizonGlow.addColorStop(0.75, 'rgba(0, 242, 254, 0.22)');
+      horizonGlow.addColorStop(1, 'rgba(255, 209, 102, 0.26)');
+      ctx.fillStyle = horizonGlow;
+      ctx.fillRect(0, horizonY - 120, viewW, 140);
+
+      for (const b of skylineBuildings) {
+        const bx = b.normX * viewW + cityPx;
+        const bw = b.wRatio * viewW;
+        const bh = b.hRatio * viewH;
+        const by = horizonY - bh;
+
+        const bGrad = ctx.createLinearGradient(bx, by, bx, horizonY);
+        bGrad.addColorStop(0, `hsla(${b.hue}, 72%, 26%, 0.92)`);
+        bGrad.addColorStop(1, `hsla(${b.hue}, 68%, 16%, 0.96)`);
+        ctx.fillStyle = bGrad;
+        ctx.strokeStyle = 'rgba(0, 242, 254, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.rect(bx, by, bw, bh);
+        ctx.fill();
+        ctx.stroke();
+
+        // 明亮科技感窗格燈火
+        ctx.fillStyle = b.winSeed % 2 === 0 ? 'rgba(255, 224, 130, 0.72)' : 'rgba(125, 249, 255, 0.68)';
+        const cols = Math.max(2, Math.floor(bw / 10));
+        const rows = Math.max(3, Math.floor(bh / 12));
+        for (let r = 1; r < rows; r++) {
+          for (let c = 1; c < cols; c++) {
+            if ((r * 7 + c * 13 + b.winSeed) % 3 !== 0) {
+              ctx.fillRect(bx + c * (bw / cols) - 2, by + r * (bh / rows) - 2, 3.5, 4.5);
+            }
+          }
+        }
+      }
+
+      // 6. 台北 101 大樓主體
+      drawTaipei101(timeSec);
+
+      // 7. 前景水面璀璨倒影與全息科技透視網格
+      const waterH = viewH - horizonY;
+      const waterGrad = ctx.createLinearGradient(0, horizonY, 0, viewH);
+      waterGrad.addColorStop(0, '#123973');
+      waterGrad.addColorStop(0.35, '#0c2754');
+      waterGrad.addColorStop(1, '#071736');
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(0, horizonY, viewW, waterH + 30);
+
+      // 全息科技透視網格線 (Cyber-Holo Horizon Grid)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, horizonY, viewW, waterH + 20);
+      ctx.clip();
+
+      ctx.strokeStyle = 'rgba(0, 242, 254, 0.24)';
+      ctx.lineWidth = 1;
+      const vanishX = viewW * 0.5 + parallax.currX * 35;
+      for (let i = -14; i <= 14; i++) {
+        ctx.beginPath();
+        ctx.moveTo(vanishX + i * 28, horizonY);
+        ctx.lineTo(vanishX + i * 190, viewH + 20);
+        ctx.stroke();
+      }
+      // 動態向前推進的水平全息波紋線
+      const gridFlow = (timeSec * 0.45) % 1;
+      for (let j = 0; j < 7; j++) {
+        const p = (j + gridFlow) / 7;
+        const gy = horizonY + Math.pow(p, 1.8) * waterH;
+        ctx.strokeStyle = `rgba(0, 242, 254, ${0.12 + p * 0.22})`;
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(viewW, gy);
+        ctx.stroke();
+      }
+
+      // 台北 101 與城市霓虹燈火在水面上的波光倒影
+      for (let w = 0; w < 18; w++) {
+        const wy = horizonY + 6 + w * (waterH / 18);
+        const ripple = Math.sin(timeSec * 3.5 + w * 0.9) * (6 + w * 1.2);
+        const width101 = (36 + w * 3.2);
+        ctx.fillStyle = w % 2 === 0 ? 'rgba(0, 242, 254, 0.28)' : 'rgba(255, 209, 102, 0.28)';
+        ctx.fillRect(taipei101Bounds.cx - width101 / 2 + ripple, wy, width101, 2.5);
+      }
+
+      // 煙火在水面上的即時璀璨波光映射
+      for (let i = 0; i < sparks.length; i += 4) {
+        const sp = sparks[i];
+        if (sp.alpha > 0.25 && sp.y < horizonY) {
+          const distAbove = horizonY - sp.y;
+          const ry = horizonY + Math.min(waterH - 4, distAbove * 0.28);
+          ctx.fillStyle = sp.color;
+          ctx.globalAlpha = sp.alpha * 0.28;
+          ctx.fillRect(sp.x - 5 + Math.sin(timeSec * 5 + i) * 3, ry, 10, 2.2);
+        }
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+
+      // 地平線璀璨霓虹海岸光帶
+      const shoreGrad = ctx.createLinearGradient(0, 0, viewW, 0);
+      shoreGrad.addColorStop(0, '#00f2fe');
+      shoreGrad.addColorStop(0.5, '#ffd166');
+      shoreGrad.addColorStop(0.76, '#ffffff');
+      shoreGrad.addColorStop(1, '#00f2fe');
+      ctx.strokeStyle = shoreGrad;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.lineTo(viewW, horizonY);
+      ctx.stroke();
+
+      // 8. 更新與繪製升空煙火火箭
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.progress += r.speed * dt;
+        const t = Math.min(1, r.progress);
+        const ease = 1 - Math.pow(1 - t, 2.2);
+
+        r.x = r.sx + (r.tx - r.sx) * ease;
+        r.y = r.sy + (r.ty - r.sy) * ease;
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > 10) r.trail.shift();
+
+        // 繪製升空金色尾跡
+        for (let k = 0; k < r.trail.length; k++) {
+          const pt = r.trail[k];
+          ctx.fillStyle = '#ffd166';
+          ctx.globalAlpha = (k / r.trail.length) * 0.85;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 1.5 + (k / r.trail.length) * 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (t >= 1) {
+          createFireworkExplosion(r.tx, r.ty, r.type, r.palette, 1);
+          rockets.splice(i, 1);
+        }
+      }
+
+      // 9. 更新與繪製煙火爆炸火花粒子
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.prevX = sp.x;
+        sp.prevY = sp.y;
+
+        sp.vx *= Math.pow(sp.drag, dt * 60);
+        sp.vy *= Math.pow(sp.drag, dt * 60);
+        sp.vy += sp.gravity * dt;
+
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.alpha -= sp.decay * dt;
+
+        if (sp.alpha <= 0.02) {
+          sparks.splice(i, 1);
+          continue;
+        }
+
+        const flicker = sp.twinkle ? (0.65 + 0.35 * Math.sin(timeSec * 28 + i)) : 1;
+        ctx.globalAlpha = Math.max(0, sp.alpha * flicker);
+        ctx.strokeStyle = sp.color;
+        ctx.lineWidth = sp.size;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sp.prevX, sp.prevY);
+        ctx.lineTo(sp.x, sp.y);
+        ctx.stroke();
+
+        // 火花前端純白高亮星點
+        if (sp.alpha > 0.45) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.size * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 10. 主角發射的「青金雙色 AI 幸運能量光束」
+      for (let i = energyBeams.length - 1; i >= 0; i--) {
+        const b = energyBeams[i];
+        b.progress += dt * 2.3;
+        const t = Math.min(1, b.progress);
+
+        // 二次貝茲曲線計算能量彈位置與光束軌跡
+        const getPt = (u) => {
+          const inv = 1 - u;
+          return {
+            x: inv * inv * b.sx + 2 * inv * u * b.cx + u * u * b.tx,
+            y: inv * inv * b.sy + 2 * inv * u * b.cy + u * u * b.ty
+          };
+        };
+
+        const tailT = Math.max(0, t - 0.38);
+        ctx.lineCap = 'round';
+
+        // 外層青色霓虹光束
+        ctx.strokeStyle = '#00f2fe';
+        ctx.lineWidth = 9;
+        ctx.globalAlpha = 0.65;
+        ctx.beginPath();
+        for (let s = 0; s <= 12; s++) {
+          const u = tailT + ((t - tailT) * s) / 12;
+          const p = getPt(u);
+          if (s === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+
+        // 內層璀璨金白核心光束
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 3.8;
+        ctx.globalAlpha = 0.98;
+        ctx.stroke();
+
+        const head = getPt(t);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(head.x, head.y, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (t >= 1) {
+          if (b.to101) {
+            triggerTaipei101TowerShow();
+          } else {
+            createFireworkExplosion(
+              b.tx,
+              b.ty,
+              ['heart', 'star', 'ring', 'crown'][Math.floor(Math.random() * 4)],
+              ['#00f2fe', '#ffd166', '#ff4d94', '#ffffff'],
+              1.2
+            );
+          }
+          energyBeams.splice(i, 1);
+        }
+      }
+      ctx.restore();
+
+      // 11. 跨年大匯演金色星芒彩帶
+      for (let i = confettiList.length - 1; i >= 0; i--) {
+        const c = confettiList[i];
+        c.x += c.vx * dt + Math.sin(timeSec * 3 + i) * 0.8;
+        c.y += c.vy * dt;
+        c.rot += c.rotSpeed * dt;
+
+        if (c.y > viewH + 25) {
+          confettiList.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.rot);
+        ctx.fillStyle = c.color;
+        ctx.globalAlpha = 0.92;
+        ctx.fillRect(-c.size / 2, -c.size * 0.3, c.size, c.size * 0.6);
+        ctx.restore();
+      }
+    }
+
+    /*************************************************************************
+     * 9. 主角互動邏輯、集氣能量環與「2027 跨年大匯演」高潮大絕招
+     *************************************************************************/
+    const LUCKY_BLESSINGS = [
+      '✨ 2027 AI 賦能・好運大爆發！',
+      '🐒 幸運猴加持：新年財源滾滾！',
+      '🚀 萬事如意・科技領航 2027！',
+      '💎 平安喜樂・心想事成！',
+      '🎆 璀璨 2027・幸福能量滿載！',
+      '🌟 事業騰飛・好運連連一整年！'
+    ];
+
+    let bubbleAnimTimeout = null;
+    function showHeroSpeechBubble(customText = null) {
+      const bubble = document.getElementById('heroSpeechBubble');
+      const textEl = document.getElementById('heroSpeechText');
+      const msg = customText || LUCKY_BLESSINGS[Math.floor(Math.random() * LUCKY_BLESSINGS.length)];
+      textEl.textContent = msg;
+
+      bubble.classList.remove('speech-bubble-anim');
+      void bubble.offsetWidth; // 觸發重繪以重新播放動畫
+      bubble.classList.add('speech-bubble-anim');
+
+      if (bubbleAnimTimeout) clearTimeout(bubbleAnimTimeout);
+      bubbleAnimTimeout = setTimeout(() => {
+        bubble.classList.remove('speech-bubble-anim');
+      }, 3450);
+    }
+
+    function updateEnergyUI() {
+      const dots = document.querySelectorAll('#energyDots span');
+      dots.forEach((dot, idx) => {
+        if (idx < heroState.energyCount) {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300 border border-white shadow shadow-amber-300 transition-all duration-300 scale-125';
+        } else {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-white/20 border border-cyan-300/60 transition-all duration-300';
+        }
+      });
+      document.getElementById('energyCountText').textContent = `${heroState.energyCount}/5`;
+    }
+
+    function triggerHeroJumpAnim() {
+      const btn = document.getElementById('heroInteractiveBtn');
+      btn.classList.remove('hero-idle-float', 'animate-hero-jump');
+      void btn.offsetWidth;
+      btn.classList.add('animate-hero-jump');
+      setTimeout(() => {
+        btn.classList.remove('animate-hero-jump');
+        btn.classList.add('hero-idle-float');
+      }, 650);
+    }
+
+    function handleHeroInteraction() {
+      audioManager.startMusicIfReady();
+
+      // 依序切換 4 種生動姿勢
+      heroState.poseIndex = (heroState.poseIndex + 1) % 4;
+      triggerHeroJumpAnim();
+
+      heroState.energyCount = Math.min(5, heroState.energyCount + 1);
+      updateEnergyUI();
+      audioManager.playHeroCharge(heroState.energyCount);
+
+      if (heroState.energyCount >= 5) {
+        // 集滿 5 次觸發跨年高潮大絕招！
+        triggerGrandFinale2027();
+      } else {
+        showHeroSpeechBubble();
+        fireHeroLuckyBeam(false);
+      }
+    }
+
+    // 2027 跨年高潮大匯演大絕招
+    function triggerGrandFinale2027() {
+      audioManager.startMusicIfReady();
+      audioManager.playGrandFanfare();
+
+      // 主角切換至第 4 姿勢「歡呼跳躍雙掌發光」
+      heroState.poseIndex = 3;
+      triggerHeroJumpAnim();
+      showHeroSpeechBubble('🎊 2027 跨年能量滿載！新年快樂・好運全開！');
+
+      // 無人機立即切換至巨型 2027 皇冠編隊
+      droneAutoSwitchTimer = 0;
+      computeDroneFormationTargets(0);
+
+      // 發射能量光束點燃台北 101 全棟環繞煙火 + 全夜空彩虹金煙火連發
+      fireHeroLuckyBeam(true);
+      spawnGoldenConfetti(110);
+
+      for (let i = 0; i < 7; i++) {
+        setTimeout(() => {
+          const rx = viewW * (0.14 + Math.random() * 0.72);
+          const ry = viewH * (0.14 + Math.random() * 0.28);
+          launchFireworkTo(rx, ry, ['crown', 'heart', 'star', 'ring', 'chrysanthemum'][i % 5]);
+        }, i * 260);
+      }
+
+      // 稍後重置集氣條供再次遊玩
+      setTimeout(() => {
+        heroState.energyCount = 0;
+        updateEnergyUI();
+      }, 2400);
+    }
+
+    /*************************************************************************
+     * 10. 互動事件綁定 (點擊夜空與 101 放煙火、3D 視差、祝賀卡編輯分享)
+     *************************************************************************/
+    function resizeCanvas() {
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      initEnvironmentElements();
+      computeDroneFormationTargets(currentDroneFormation);
+    }
+
+    function bindEvents() {
+      window.addEventListener('resize', resizeCanvas);
+
+      // 滑鼠與觸控 3D 視差舞台互動
+      window.addEventListener('pointermove', (e) => {
+        const nx = (e.clientX / Math.max(1, viewW)) * 2 - 1;
+        const ny = (e.clientY / Math.max(1, viewH)) * 2 - 1;
+        parallax.targetX = Math.max(-1, Math.min(1, nx));
+        parallax.targetY = Math.max(-1, Math.min(1, ny));
+
+        // 若祝賀卡開啟中，提供細膩的 3D 卡片傾斜光澤互動
+        const modal = document.getElementById('cardModal');
+        if (!modal.classList.contains('hidden')) {
+          const cardInner = document.getElementById('holoCardInner');
+          cardInner.style.transform = `rotateY(${nx * 8}deg) rotateX(${-ny * 8}deg)`;
+        }
+      });
+
+      // 點擊主畫布：判斷是否點中台北 101 大樓本體或夜空任意位置
+      canvas.addEventListener('pointerdown', (e) => {
+        audioManager.startMusicIfReady();
+
+        const rect = canvas.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const clickY = e.clientY - rect.top;
+
+        const hit101 =
+          Math.abs(clickX - taipei101Bounds.cx) <= taipei101Bounds.halfWidth + 24 &&
+          clickY >= taipei101Bounds.spireTopY - 20 &&
+          clickY <= taipei101Bounds.baseY + 10;
+
+        if (hit101) {
+          triggerTaipei101TowerShow();
+          showToast('🎆 觸發台北 101 全棟環繞跨年煙火秀！', '🏙️');
+        } else {
+          launchFireworkTo(clickX, clickY);
+        }
+      });
+
+      // 主角點擊集氣互動
+      document.getElementById('heroInteractiveBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleHeroInteraction();
+      });
+
+      // 無人機編隊手動切換按鈕
+      document.querySelectorAll('.drone-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          audioManager.startMusicIfReady();
+          const idx = parseInt(btn.getAttribute('data-drone'), 10);
+          droneAutoSwitchTimer = 0;
+          computeDroneFormationTargets(idx);
+          if (audioManager.sfxEnabled) audioManager.playPowerChime();
+        });
+      });
+
+      // 跨年大匯演按鈕
+      document.getElementById('grandFinaleBtn').addEventListener('click', () => {
+        heroState.energyCount = 5;
+        updateEnergyUI();
+        triggerGrandFinale2027();
+      });
+
+      // 音樂與音效控制鈕
+      document.getElementById('musicToggleBtn').addEventListener('click', () => {
+        audioManager.toggleMusic();
+      });
+      document.getElementById('sfxToggleBtn').addEventListener('click', () => {
+        audioManager.toggleSfx();
+      });
+
+      // 全息祝賀卡 Modal 開關與客製化分享邏輯
+      const cardModal = document.getElementById('cardModal');
+      const holoCardInner = document.getElementById('holoCardInner');
+      const viewSection = document.getElementById('cardViewSection');
+      const editSection = document.getElementById('cardEditSection');
+
+      function renderCardContent() {
+        document.getElementById('cardDisplayMessage').textContent = currentCardData.message;
+        document.getElementById('cardDisplaySender').textContent = currentCardData.sender;
+      }
+
+      function openCardModal(editMode = false) {
+        audioManager.startMusicIfReady();
+        renderCardContent();
+        if (editMode) {
+          viewSection.classList.add('hidden');
+          editSection.classList.remove('hidden');
+          document.getElementById('inputCardMessage').value = currentCardData.message;
+          document.getElementById('inputCardSender').value = currentCardData.sender;
+        } else {
+          editSection.classList.add('hidden');
+          viewSection.classList.remove('hidden');
+        }
+        cardModal.classList.remove('hidden');
+        cardModal.classList.add('flex');
+        holoCardInner.classList.remove('card-enter');
+        void holoCardInner.offsetWidth;
+        holoCardInner.classList.add('card-enter');
+      }
+
+      function closeCardModal() {
+        cardModal.classList.add('hidden');
+        cardModal.classList.remove('flex');
+        holoCardInner.style.transform = '';
+      }
+
+      document.getElementById('openCardBtn').addEventListener('click', () => openCardModal(false));
+      document.getElementById('closeCardBtn').addEventListener('click', closeCardModal);
+      cardModal.addEventListener('click', (e) => {
+        if (e.target === cardModal) closeCardModal();
+      });
+
+      document.getElementById('switchEditBtn').addEventListener('click', () => {
+        viewSection.classList.add('hidden');
+        editSection.classList.remove('hidden');
+        document.getElementById('inputCardMessage').value = currentCardData.message;
+        document.getElementById('inputCardSender').value = currentCardData.sender;
+      });
+
+      document.getElementById('cancelEditBtn').addEventListener('click', () => {
+        editSection.classList.add('hidden');
+        viewSection.classList.remove('hidden');
+      });
+
+      document.getElementById('copyShareLinkBtn').addEventListener('click', () => {
+        const shareUrl = buildShareableUrl(currentCardData.message, currentCardData.sender);
+        copyTextToClipboard(shareUrl);
+        showToast('🔗 專屬 2027 祝賀連結已複製！快傳給好友吧！', '💌');
+        if (audioManager.sfxEnabled) audioManager.playPowerChime();
+      });
+
+      document.getElementById('saveCardBtn').addEventListener('click', () => {
+        const newMsg = document.getElementById('inputCardMessage').value.trim();
+        const newSender = document.getElementById('inputCardSender').value.trim();
+        if (newMsg) currentCardData.message = newMsg;
+        if (newSender) currentCardData.sender = newSender;
+
+        renderCardContent();
+        editSection.classList.add('hidden');
+        viewSection.classList.remove('hidden');
+
+        const shareUrl = buildShareableUrl(currentCardData.message, currentCardData.sender);
+        copyTextToClipboard(shareUrl);
+        showToast('✨ 賀卡已更新並複製專屬分享連結！', '🎉');
+        if (audioManager.sfxEnabled) audioManager.playPowerChime();
+        launchFireworkTo(viewW * 0.5, viewH * 0.25, 'heart');
+      });
+    }
+
+    /*************************************************************************
+     * 11. 主動畫迴圈與啟動初始化
+     *************************************************************************/
+    let lastTimestamp = 0;
+    let ambientFireworkTimer = 0;
+
+    function animateLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+      const timeSec = timestamp / 1000;
+
+      // 平滑更新 3D 視差偏移
+      parallax.currX += (parallax.targetX - parallax.currX) * Math.min(1, dt * 5);
+      parallax.currY += (parallax.targetY - parallax.currY) * Math.min(1, dt * 5);
+
+      // 定時自動施放背景迎賓煙火，保持跨年夜熱鬧璀璨氛圍
+      ambientFireworkTimer += dt;
+      if (ambientFireworkTimer > 2.9) {
+        ambientFireworkTimer = 0;
+        if (rockets.length < 3) {
+          const rx = viewW * (0.18 + Math.random() * 0.65);
+          const ry = viewH * (0.16 + Math.random() * 0.26);
+          launchFireworkTo(rx, ry);
+        }
+      }
+
+      renderMainScene(dt, timeSec);
+      renderHeroStage(dt);
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    window.onload = function () {
+      loadGreetingFromUrl();
+      initHeroImage();
+      initDrones();
+      resizeCanvas();
+      bindEvents();
+      updateAudioUI();
+
+      // 開場迎賓：施放璀璨開場煙火與主角問候泡泡
+      setTimeout(() => {
+        showHeroSpeechBubble('👋 歡迎來到 2027 璀璨跨年夜！點我擊掌集氣！');
+        launchFireworkTo(viewW * 0.52, viewH * 0.24, 'crown');
+      }, 600);
+
+      // 若收件者是透過好友分享的專屬賀卡網址 (#card-...) 進入，自動優雅彈出全息祝賀卡
+      if (hasCustomUrlCard) {
+        setTimeout(() => {
+          document.getElementById('openCardBtn').click();
+        }, 1200);
+      }
+
+      requestAnimationFrame(animateLoop);
+    };
+  </script>
+</body>
+</html>
